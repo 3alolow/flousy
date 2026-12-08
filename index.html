@@ -26,8 +26,9 @@
 [hidden]{display:none!important}
 button,a,input,select{touch-action:manipulation}
 html,body{height:100%;overflow:hidden}
+html{background:light-dark(#f3f6f4,#151e1c)}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Readex Pro",Tahoma,sans-serif}
-#shell{position:fixed;top:0;left:0;right:0;height:var(--appH,100vh);display:flex;flex-direction:column}
+#shell{position:fixed;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;background:var(--bg)}
 #scr{flex:1 1 auto;min-height:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;padding-bottom:40px}
 body.lock{overflow:hidden}
 button,input,select{font:inherit;color:inherit}button{cursor:pointer}
@@ -163,7 +164,7 @@ body.hid :is(#wCash,#wCard,#wCardS,#wCashS,#kDay,#kMon,.env .rem,.env .of,.gh sp
   <div class="row"><button class="sec" id="copyPrev">انسخ تقسيمة الشهر اللي فات</button></div>
   <div id="plan-body"></div>
   <h2>نسخة احتياطية</h2>
-  <p class="sample">إصدار الأبلكيشن: 17 · بياناتك محفوظة على الموبايل ده بس. خد نسخة كل فترة عشان لو غيّرت الموبايل أو مسحت المتصفح.</p>
+  <p class="sample">إصدار الأبلكيشن: 18 · بياناتك محفوظة على الموبايل ده بس. خد نسخة كل فترة عشان لو غيّرت الموبايل أو مسحت المتصفح.</p>
   <div class="row"><button class="sec" id="exp">نزّل نسخة احتياطية</button><label class="sec" style="display:inline-flex;align-items:center;cursor:pointer">رجّع من نسخة<input type="file" id="imp" accept=".json,application/json" hidden></label></div>
 </section>
 
@@ -280,9 +281,6 @@ const grp=e=>e.g==='fix'?'fix':'var';
 const envName=id=>(S.envs.find(e=>e.id===id)||{}).name||'بند اتمسح';
 const setupDone=()=>!!S.W.carryMonth;
 
-/* ---------- full-height fix (iOS home-screen app) ---------- */
-const setH=()=>{let h=innerHeight;if(navigator.standalone&&screen.height>h&&Math.abs(screen.width-innerWidth)<2)h=screen.height;document.documentElement.style.setProperty('--appH',h+'px')};
-setH();addEventListener('resize',setH);addEventListener('orientationchange',()=>setTimeout(setH,300));
 /* ---------- storage ---------- */
 function localStore(key){
   let d;try{d=JSON.parse(localStorage.getItem(key))||{}}catch(e){d={}}
