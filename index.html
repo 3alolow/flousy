@@ -25,7 +25,7 @@
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 button,a,input,select{touch-action:manipulation}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Readex Pro",Tahoma,sans-serif;overflow-x:clip;padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Readex Pro",Tahoma,sans-serif;overflow-x:clip;padding-bottom:calc(80px + env(safe-area-inset-bottom))}
 body.lock{overflow:hidden}
 button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -173,7 +173,8 @@ button{transition:transform .14s ease,background-color .2s,color .2s,border-colo
 </main>
 
 <style>
-.nav{position:fixed;inset:auto 0 0 0;z-index:5;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;background:var(--bg);border-top:1px solid var(--line);padding:6px max(2vw,6px) calc(6px + env(safe-area-inset-bottom))}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;background:light-dark(#f3f6f4,#151e1c);border-top:1px solid var(--line);box-shadow:0 -6px 18px rgb(0 0 0/.08);padding:4px max(2vw,6px) max(4px,calc(env(safe-area-inset-bottom) - 12px));transform:translateZ(0)}
+html,body{overscroll-behavior:none}body{min-height:100dvh}
 .nav a,.nav .nb{display:flex;align-items:center;justify-content:center;min-height:44px;color:var(--mute);text-decoration:none;font-size:14px;border-radius:12px;border:0;background:none;padding:0}
 .nav a.on{color:var(--main);font-weight:600;background:var(--card)}
 #fab{justify-self:center;display:flex;align-items:center;justify-content:center;padding:0;line-height:1;width:58px;height:58px;margin-top:-24px;border-radius:50%;border:4px solid var(--bg);background:var(--acc);color:#1d1400;font-weight:700;font-size:15px;box-shadow:0 6px 18px rgb(0 0 0/.18)}
