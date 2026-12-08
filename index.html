@@ -347,10 +347,10 @@ function calc(){
   const by={};let spent=0,cashM=0,cardM=0;
   for(const x of S.exp){const a=+x.amount||0;by[x.env]=(by[x.env]||0)+a;spent+=a;if(x.pay==='card')cardM+=a;else if((x.pay||'cash')==='cash')cashM+=a}
   const dayExp=S.exp.filter(x=>x.date===S.day),daySp=sum(dayExp),dayCard=sum(dayExp.filter(x=>x.pay==='card'));
-  const inc=sum(S.inc),payM=sum(S.pay),al=S.envs.reduce((s,e)=>s+(+S.alloc[e.id]||0),0);
+  const inc=sum(S.inc),payM=sum(S.pay),al=S.envs.reduce((s,e)=>s+(+S.alloc[e.id]||0),0)+(+S.alloc.cardpay||0);
   const [y,mo]=S.month.split('-').map(Number),t=todayS(),cur=t.slice(0,7)===S.month;
   const owe=S.W.limit&&cardNow!==null?S.W.limit-cardNow:null;
-  return{daySp,dayCard,cashNow,cardNow,owe,by,spent,cashM,cardM,inc,payM,al,y,mo,cur,day:+t.slice(8)};
+  return{incLeft:inc-cashM-payM,daySp,dayCard,cashNow,cardNow,owe,by,spent,cashM,cardM,inc,payM,al,y,mo,cur,day:+t.slice(8)};
 }
 const mFmt=new Intl.DateTimeFormat('ar-EG-u-nu-latn',{month:'long',year:'numeric'});
 const dFmt=new Intl.DateTimeFormat('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'long'});
@@ -398,7 +398,7 @@ function fillDet(){
   }else{
     T.textContent='الفلوس اللي معايا';
     const l=S.exp.filter(x=>(x.pay||'cash')==='cash');
-    B.innerHTML=`<div class="ds"><div><span>معايا دلوقتي</span><b class="num">${c.cashNow===null?'—':sfmt(c.cashNow)}</b></div><div><span>دخل الشهر ده</span><b class="num">${fmt(c.inc)}</b></div><div><span>صرفت كاش</span><b class="num">${fmt(c.cashM)}</b></div>${c.payM?`<div><span>سدّدت للكريديت</span><b class="num">${fmt(c.payM)}</b></div>`:''}</div>
+    B.innerHTML=`<div class="ds"><div><span>معايا دلوقتي</span><b class="num">${c.cashNow===null?'—':sfmt(c.cashNow)}</b></div><div><span>دخل الشهر ده</span><b class="num">${fmt(c.inc)}</b></div><div><span>فاضل من الدخل</span><b class="num">${sfmt(c.incLeft)}</b></div><div><span>صرفت كاش</span><b class="num">${fmt(c.cashM)}</b></div>${c.payM?`<div><span>سدّدت للكريديت</span><b class="num">${fmt(c.payM)}</b></div>`:''}</div>
     <div class="row"><button class="pri" data-go="inc">+ دخل فلوس</button></div>
     <p class="dsec">الدخل في ${esc(mName)}</p>${S.inc.length?rowsOf(S.inc,'income'):'<p class="empty2">لسه مفيش دخل متسجل الشهر ده.</p>'}
     <p class="dsec">المصاريف الكاش</p>${l.length?rowsOf(l,'expenses'):'<p class="empty2">مفيش.</p>'}`;
@@ -415,7 +415,7 @@ function renderHero(c){
   if(c.cashNow===null){wc.textContent='—';wk.textContent='—';$('#wCashS').textContent='اكتب رصيدك في "ابدأ من هنا" تحت';$('#wCardS').textContent='';return}
   wc.classList.toggle('neg',c.cashNow<0);
   tween(wc,c.cashNow,v=>`${sfmt(v)}<small>ج</small>`);tween(wk,c.cardNow,v=>sfmt(v));
-  $('#wCashS').textContent=c.inc?`دخلك الشهر ده ${fmt(c.inc)} ج`+(c.payM?` · سدّدت للكريديت ${fmt(c.payM)}`:''):'';
+  $('#wCashS').textContent=c.inc?`من دخل الشهر (${fmt(c.inc)}) فاضل ${sfmt(c.incLeft)} ج`:'';
   let due='';if(S.W.due&&c.cur){const l=S.W.due-c.day;due=l>0?` · السداد بعد ${l} يوم`:l===0?' · النهارده آخر يوم':''}
   $('#wCardS').textContent=(c.owe!==null?`عليك ${fmt(Math.max(0,c.owe))}`:'')+due;
 }
@@ -430,21 +430,23 @@ function renderHome(c){
   }else su.innerHTML='';
   $('#planNote').innerHTML=!c.al&&S.al?`<div class="note">لسه ماقسّمتش فلوس الشهر. <a href="#plan">قسّمها</a> عشان تعرف فاضل كام في كل بند.</div>`:'';
   $('#cats').innerHTML=GROUPS.map(([g,label])=>{
-    const es=S.envs.filter(e=>grp(e)===g);if(!es.length)return'';
-    const sp=es.reduce((s,e)=>s+(c.by[e.id]||0),0),pl=es.reduce((s,e)=>s+(+S.alloc[e.id]||0),0);
+    const es=(g==='fix'?[{id:'cardpay',name:'سداد الكريديت',g:'fix',virt:1}]:[]).concat(S.envs.filter(e=>grp(e)===g));if(!es.length)return'';
+    const spOf=e=>e.virt?c.payM:(c.by[e.id]||0);
+    const sp=es.reduce((s,e)=>s+spOf(e),0),pl=es.reduce((s,e)=>s+(+S.alloc[e.id]||0),0);
     return `<div class="gh"><h2>${label}</h2><span class="num">${pl?`فاضل ${sfmt(pl-sp)} من ${fmt(pl)}`:`صرفت ${fmt(sp)}`}</span></div><div class="grid">${es.map(e=>{
-      const a=+S.alloc[e.id]||0,s=c.by[e.id]||0,r=a-s,over=a&&r<0,w=a?Math.min(100,s/a*100):0;
+      const a=+S.alloc[e.id]||0,s=spOf(e),r=a-s,over=a&&r<0,w=a?Math.min(100,s/a*100):0;
       return `<button class="env g-${g}${over?' over':''}" data-env="${esc(e.id)}"><span class="nm">${esc(e.name)}</span><span class="rem num">${a?sfmt(r):fmt(s)}</span><span class="of">${a?(over?`زيادة عن ${fmt(a)}`:`فاضل من ${fmt(a)}`):(s?'صرفت (من غير تقسيمة)':'ماتقسّمش')}</span><span class="bar"><i style="width:${w}%"></i></span></button>`}).join('')}</div>`;
   }).join('');
 }
 function renderPlanTop(c){
-  $('#planTop').innerHTML=`<div><span>دخل الشهر</span><b class="num">${fmt(c.inc)}</b></div><div><span>مجموع التقسيمة</span><b class="num">${fmt(c.al)}</b></div><div><span>معايا دلوقتي</span><b class="num">${c.cashNow===null?'—':sfmt(c.cashNow)}</b></div>`;
+  $('#planTop').innerHTML=`<div><span>دخل الشهر</span><b class="num">${fmt(c.inc)}</b></div><div><span>مجموع التقسيمة</span><b class="num">${fmt(c.al)}</b></div><div><span>${c.inc-c.al<0?'زيادة عن الدخل':'لسه مش متقسّم'}</span><b class="num">${fmt(Math.abs(c.inc-c.al))}</b></div>`;
 }
 function renderPlan(c){
   const dis=S.al?'':' disabled';
   $('#plan-body').innerHTML=GROUPS.map(([g,label])=>{
     const es=S.envs.filter(e=>grp(e)===g);if(!es.length)return'';
-    return `<h2>${label}</h2>${es.map(e=>`<label class="pr"><span>${esc(e.name)}${c.by[e.id]?`<small>صرفت ${fmt(c.by[e.id])} الشهر ده</small>`:''}</span><input inputmode="decimal" data-a="${esc(e.id)}" value="${S.alloc[e.id]?esc(S.alloc[e.id]):''}" placeholder="" aria-label="${esc(e.name)}"${dis}></label>`).join('')}`;
+    const cpRow=g==='fix'?`<label class="pr"><span>سداد الكريديت<small>${c.payM?`سدّدت ${fmt(c.payM)} الشهر ده · `:''}بيتخصم من دخل الشهر</small></span><input inputmode="decimal" data-a="cardpay" value="${S.alloc.cardpay?esc(S.alloc.cardpay):''}" placeholder="" aria-label="سداد الكريديت"${dis}></label>`:'';
+    return `<h2>${label}</h2>${cpRow}${es.map(e=>`<label class="pr"><span>${esc(e.name)}${c.by[e.id]?`<small>صرفت ${fmt(c.by[e.id])} الشهر ده</small>`:''}</span><input inputmode="decimal" data-a="${esc(e.id)}" value="${S.alloc[e.id]?esc(S.alloc[e.id]):''}" placeholder="" aria-label="${esc(e.name)}"${dis}></label>`).join('')}`;
   }).join('')+`<details class="mgr" data-k="env"${opened.env?' open':''}><summary>عدّل البنود</summary>
   ${S.envs.map(e=>`<div class="mg" data-id="${esc(e.id)}"><input data-n value="${esc(e.name)}" aria-label="اسم البند"><select data-g aria-label="النوع">${GROUPS.map(([g,l])=>`<option value="${g}"${grp(e)===g?' selected':''}>${l}</option>`).join('')}</select><button class="del" data-del aria-label="امسح البند">×</button></div>`).join('')}
   <div class="row"><button class="sec" id="addEnv">+ بند جديد</button></div></details>
@@ -587,7 +589,7 @@ $('#detX').onclick=closeDet;
 $('#detB').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const g=b.dataset.go;detKind=null;$('#det').hidden=true;$('#back').classList.remove('out');if(g==='cardexp'){payWay='card';openSheet('exp')}else openSheet(g)});
 $('#aInc').onclick=()=>openSheet('inc');
 $('#aPay').onclick=()=>openSheet('pay');
-$('#cats').addEventListener('click',e=>{const b=e.target.closest('[data-env]');if(b)openSheet('exp',b.dataset.env)});
+$('#cats').addEventListener('click',e=>{const b=e.target.closest('[data-env]');if(!b)return;if(b.dataset.env==='cardpay')openSheet('pay');else openSheet('exp',b.dataset.env)});
 $('#setup').addEventListener('click',e=>{
   if(!e.target.closest('#sSave'))return;
   if(!S.cfg||!store){toast('استنى ثانية، لسه بيحمّل');return}
