@@ -191,7 +191,7 @@ main{background:var(--bg)}
   <h2>النسخة الأونلاين</h2>
   <div id="cloud" class="cl"><p class="sample">بيحمّل…</p></div>
   <h2>نسخة احتياطية يدوي</h2>
-  <p class="sample">إصدار الأبلكيشن: 28 · بياناتك محفوظة على الموبايل ده بس. خد نسخة كل فترة عشان لو غيّرت الموبايل أو مسحت المتصفح.</p>
+  <p class="sample">إصدار الأبلكيشن: 29 · بياناتك محفوظة على الموبايل ده بس. خد نسخة كل فترة عشان لو غيّرت الموبايل أو مسحت المتصفح.</p>
   <div class="row"><button class="sec" id="cpy">انسخ نسخة احتياطية</button><button class="sec" id="pst">رجّع من نسخة</button><button class="sec" id="exp">نزّلها كملف</button><label class="sec" style="display:inline-flex;align-items:center;cursor:pointer">رجّع من ملف<input type="file" id="imp" accept=".json,application/json" hidden></label></div>
   <div id="pstBox" hidden><textarea id="pstTxt" rows="4" style="width:100%;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);color:var(--ink);direction:ltr" placeholder="الصق النسخة هنا"></textarea><div class="row"><button class="pri" id="pstGo">رجّع البيانات</button></div></div>
 </section>
@@ -544,7 +544,7 @@ function fillDet(){
     ${S.pay.length?`<p class="dsec">تسديدات الكريديت</p>${rowsOf(S.pay,'cardpay')}`:''}`;
   }
 }
-function openDet(k){setTimeout(applyReveal,0);detKind=k;if(k==='sav'&&!S.SV.price)fetchGold(false);fillDet();$('#det').hidden=false;$('#back').hidden=false;$('#detB').scrollTop=0;$('#det').scrollTop=0}
+function openDet(k){setTimeout(applyReveal,0);{const t=document.querySelector(`[data-d="${k}"]`);$('#det').classList.toggle('pv-on',!!(t&&t.classList.contains('pv-on')))}detKind=k;if(k==='sav'&&!S.SV.price)fetchGold(false);fillDet();$('#det').hidden=false;$('#back').hidden=false;$('#detB').scrollTop=0;$('#det').scrollTop=0}
 function closeDet(){detKind=null;hideA($('#det'));if($('#sheet').hidden&&$('#calc').hidden)hideA($('#back'))}
 function renderHero(c){
   const t=todayS(),isT=S.day===t,p=S.day.split('-').map(Number),dt=new Date(p[0],p[1]-1,p[2]);
@@ -766,6 +766,12 @@ async function showNums(){if(!(await gate()))return;document.body.classList.remo
 document.addEventListener('click',async e=>{
   if(e.target.closest('#eye')){document.body.classList.contains('hid')?showNums():hideNums();return}
   if(!document.body.classList.contains('hid'))return;
+  const tile=e.target.closest('[data-d],[data-env]');
+  if(tile&&!tile.closest('#det')){
+    if(tile.classList.contains('pv-on'))return;
+    (async()=>{if(!(await gate()))return;revealUnit(tile);const d=$('#det');if(d&&!d.hidden&&tile.dataset.d===detKind)d.classList.add('pv-on')})();
+    return;
+  }
   const n=e.target.closest(PSEL);if(!n||n.closest('.pv-on')||n.classList.contains('pv-on'))return;
   e.preventDefault();e.stopPropagation();
   if(!(await gate()))return;
@@ -1049,8 +1055,9 @@ window.__faceGate=async()=>{
   if(Date.now()<graceUntil)return true;
   const ok=await faceVerify();if(ok)graceUntil=Date.now()+5*60e3;else toast('ماتأكدناش من Face ID');return ok;
 };
-function showLock(){if(lockMode()==='app'){$('#lock').hidden=false;$('#lockCodeBox').hidden=true}}
-async function tryUnlock(){if(await faceVerify()){$('#lock').hidden=true;graceUntil=Date.now()+5*60e3}}
+function showLock(){if(lockMode()==='app'){$('#lock').hidden=false;$('#lockCodeBox').hidden=true;setTimeout(tryUnlock,150)}}
+let unlocking=false;
+async function tryUnlock(){if(unlocking)return;unlocking=true;const ok=await faceVerify();unlocking=false;if(ok){$('#lock').hidden=true;graceUntil=Date.now()+5*60e3}}
 $('#lockGo').onclick=tryUnlock;
 $('#lockAlt').onclick=()=>{$('#lockCodeBox').hidden=false;$('#lockCode').focus()};
 $('#lockCodeGo').onclick=async()=>{if(await sha($('#lockCode').value)===lsg('flousy-lockcode')){$('#lock').hidden=true;$('#lockCode').value=''}else toast('الكود غلط')};
