@@ -27,7 +27,7 @@
 button,a,input,select{touch-action:manipulation}
 html,body{height:100%;overflow:hidden}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Readex Pro",Tahoma,sans-serif}
-#scr{position:fixed;inset:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+#scr{position:fixed;inset:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;padding-bottom:calc(70px + env(safe-area-inset-bottom))}
 body.lock{overflow:hidden}
 button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -37,9 +37,9 @@ h1{font-size:22px;line-height:1.2;margin:18px 0 8px;text-wrap:balance}h2{font-si
 .sample{font-size:13px;color:var(--mute);margin:10px 0 0}
 .view{animation:fade .28s cubic-bezier(.2,.8,.2,1)}@keyframes fade{from{opacity:0}}
 button{transition:transform .14s ease,background-color .2s,color .2s,border-color .2s}button:active{transform:scale(.96)}
-body.hid :is(#wCash,#wCard,#wCardS,#wCashS,#kDay,#kMon,.env .rem,.env .of,.gh span,.amt,.pt b,.ds b,.meq b,.dh span:last-child,.mo summary span,.cb b,.pr small){filter:blur(9px);cursor:pointer;user-select:none}
-:is(#wCash,#wCard,#wCardS,#wCashS,#kDay,#kMon,.env .rem,.env .of,.gh span,.amt,.pt b,.ds b,.meq b,.dh span:last-child,.mo summary span,.cb b,.pr small){transition:filter .3s ease}
-.eye{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border:0;border-radius:12px;background:rgb(255 255 255/.08);color:#fff}
+body.hid :is(#wCash,#wCard,#wCardS,#wCashS,#kDay,#kMon,.env .rem,.env .of,.gh span,.amt,.pt b,.ds b,.meq b,.dh span:last-child,.mo summary span,.cb b,.pr small,.svr b){filter:blur(9px);cursor:pointer;user-select:none}
+:is(#wCash,#wCard,#wCardS,#wCashS,#kDay,#kMon,.env .rem,.env .of,.gh span,.amt,.pt b,.ds b,.meq b,.dh span:last-child,.mo summary span,.cb b,.pr small,.svr b){transition:filter .3s ease}
+.eye{display:flex;align-items:center;justify-content:center;width:34px;height:34px;flex:none;border:0;border-radius:12px;background:rgb(255 255 255/.08);color:#fff}
 .eye .o{display:none}body.hid .eye .o{display:block}body.hid .eye .c{display:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -49,9 +49,9 @@ body.hid :is(#wCash,#wCard,#wCardS,#wCashS,#kDay,#kMon,.env .rem,.env .of,.gh sp
 <style>
 .hero{background:var(--deep);color:#f4f8f6;padding:calc(10px + env(safe-area-inset-top)) 0 16px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
-.brand{display:flex;align-items:center;gap:8px;font-size:20px;font-weight:700}.brand svg{width:40px;height:38px;flex:none}
-.mnav{display:flex;align-items:center;gap:4px}
-.mnav button{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border:0;border-radius:12px;background:rgb(255 255 255/.08);color:#fff}
+.brand{display:flex;align-items:center;gap:6px;font-size:17px;font-weight:700}.brand svg{width:28px;height:27px;flex:none}
+.mnav{display:flex;align-items:center;gap:4px;flex:none}.mnav .dn{flex:none}.top>div:first-child{min-width:0;flex:0 1 auto}.brand{min-width:0;overflow:hidden}
+.mnav button:not(.dn){display:flex;align-items:center;justify-content:center;width:34px;height:38px;border:0;border-radius:12px;background:rgb(255 255 255/.08);color:#fff}
 .mnav span{min-width:7em;text-align:center;font-weight:500;font-size:15px}
 .lbl{margin:14px 0 0;opacity:.75;font-size:14px}
 .big{margin:0;font-size:clamp(40px,12vw,62px);font-weight:700;line-height:1.05}.big small{font-size:.36em;font-weight:500;opacity:.7;margin-inline-start:6px}.big.neg{color:#ff9d93}
@@ -65,15 +65,15 @@ body.hid :is(#wCash,#wCard,#wCardS,#wCashS,#kDay,#kMon,.env .rem,.env .of,.gh sp
 .acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
 .acts button{min-height:42px;border-radius:12px;border:1px solid rgb(255 255 255/.25);background:rgb(255 255 255/.06);color:#fff;font-size:14px;padding:0 6px}
 .acts button:first-child{background:#fff;color:var(--deep);border-color:#fff;font-weight:600}
-.dn{display:flex;flex-direction:column;align-items:center;justify-content:center;border:0;background:rgb(255 255 255/.06);border-radius:12px;color:#fff;font:inherit;font-weight:500;font-size:14px;min-width:9.5em;min-height:44px;padding:2px 10px;line-height:1.25;white-space:nowrap}.dn em{display:block;font-style:normal;font-size:11px;color:#ffd48a}
-.top{flex-wrap:wrap}
+.dn{display:flex;flex-direction:column;align-items:center;justify-content:center;border:0;background:rgb(255 255 255/.06);border-radius:12px;color:#fff;font:inherit;font-weight:500;font-size:13px;min-width:0;min-height:38px;padding:2px 8px;line-height:1.2;white-space:nowrap}.dn em{display:block;font-style:normal;font-size:10.5px;color:#ffd48a}
+.top{flex-wrap:nowrap;gap:6px}
 .mode{margin:12px 0 0;padding:10px 14px;border-radius:12px;background:light-dark(#fff4dc,#3a2e14);color:light-dark(#6b4a00,#ffd48a);font-size:14px}
 </style>
 <div id="scr">
 <header class="hero">
   <div class="wrap">
     <div class="top">
-      <div style="display:flex;align-items:center;gap:8px"><b class="brand"><svg viewBox="60 90 400 380" aria-hidden="true"><defs><linearGradient id="wl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ef8a43"/><stop offset="1" stop-color="#b9541d"/></linearGradient><linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b4521c"/><stop offset="1" stop-color="#8a3a12"/></linearGradient><filter id="sh" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="14"/><feOffset dy="18"/><feComponentTransfer><feFuncA type="linear" slope=".45"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="bs" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation="6"/><feOffset dy="6"/><feComponentTransfer><feFuncA type="linear" slope=".3"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter><g id="bill"><rect x="-122" y="-68" width="244" height="136" rx="14"/><rect x="-108" y="-54" width="216" height="108" rx="8" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="5"/><circle r="26" fill="#fff" fill-opacity=".38"/><circle cx="-80" cy="-30" r="8" fill="#fff" fill-opacity=".5"/><circle cx="80" cy="30" r="8" fill="#fff" fill-opacity=".5"/></g></defs><g filter="url(#bs)"><use href="#bill" transform="translate(230 200) rotate(-17)" fill="#22b573"/><use href="#bill" transform="translate(262 176) rotate(-2)" fill="#ffc53d"/><use href="#bill" transform="translate(292 198) rotate(14)" fill="#ff5f86"/></g><g filter="url(#sh)"><rect x="84" y="232" width="344" height="214" rx="44" fill="url(#wl)"/><rect x="100" y="248" width="312" height="182" rx="32" fill="none" stroke="#ffd9b3" stroke-opacity=".55" stroke-width="4" stroke-dasharray="12 10"/><rect x="300" y="292" width="150" height="92" rx="38" fill="url(#fl)"/><circle cx="348" cy="338" r="15" fill="#ffe3a6"/><circle cx="348" cy="338" r="6" fill="#b4521c"/></g></svg>فلوسي</b><button class="eye" id="eye" aria-label="اظهر أو اخفي الأرقام"><svg class="c" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg><svg class="o" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><line x1="4" y1="20" x2="20" y2="4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>
+      <div style="display:flex;align-items:center;gap:8px"><b class="brand"><svg viewBox="60 90 400 380" aria-hidden="true"><defs><linearGradient id="wl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ef8a43"/><stop offset="1" stop-color="#b9541d"/></linearGradient><linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b4521c"/><stop offset="1" stop-color="#8a3a12"/></linearGradient><filter id="sh" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="14"/><feOffset dy="18"/><feComponentTransfer><feFuncA type="linear" slope=".45"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="bs" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation="6"/><feOffset dy="6"/><feComponentTransfer><feFuncA type="linear" slope=".3"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter><g id="bill"><rect x="-122" y="-68" width="244" height="136" rx="14"/><rect x="-108" y="-54" width="216" height="108" rx="8" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="5"/><circle r="26" fill="#fff" fill-opacity=".38"/><circle cx="-80" cy="-30" r="8" fill="#fff" fill-opacity=".5"/><circle cx="80" cy="30" r="8" fill="#fff" fill-opacity=".5"/></g></defs><g filter="url(#bs)"><use href="#bill" transform="translate(230 200) rotate(-17)" fill="#22b573"/><use href="#bill" transform="translate(262 176) rotate(-2)" fill="#ffc53d"/><use href="#bill" transform="translate(292 198) rotate(14)" fill="#ff5f86"/></g><g filter="url(#sh)"><rect x="84" y="232" width="344" height="214" rx="44" fill="url(#wl)"/><rect x="100" y="248" width="312" height="182" rx="32" fill="none" stroke="#ffd9b3" stroke-opacity=".55" stroke-width="4" stroke-dasharray="12 10"/><rect x="300" y="292" width="150" height="92" rx="38" fill="url(#fl)"/><circle cx="348" cy="338" r="15" fill="#ffe3a6"/><circle cx="348" cy="338" r="6" fill="#b4521c"/></g></svg>فلوسي</b><button class="eye" id="eye" aria-label="اظهر أو اخفي الأرقام"><svg class="c" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg><svg class="o" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><line x1="4" y1="20" x2="20" y2="4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>
       <div class="mnav"><button id="mPrev" aria-label="الشهر اللي فات"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><polyline points="7,3 13,9 7,15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="dn" id="dName" aria-label="ارجع للنهارده"></button><button id="mNext" aria-label="الشهر الجاي"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><polyline points="11,3 5,9 11,15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
     </div>
     <button class="bigb" data-d="cash" aria-label="تفاصيل الفلوس اللي معايا"><span class="lbl">معايا دلوقتي <i class="chev">‹</i></span><span class="big num" id="wCash">—</span></button>
@@ -95,6 +95,12 @@ body.hid :is(#wCash,#wCard,#wCardS,#wCashS,#kDay,#kMon,.env .rem,.env .of,.gh sp
 .fin{width:100%;min-height:46px;font-size:18px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);direction:ltr;text-align:left;font-variant-numeric:tabular-nums}
 .ml{margin:14px 0 0;padding:12px 14px;border-radius:14px;background:var(--card);font-size:14px;display:flex;flex-wrap:wrap;gap:4px 14px}
 .ml b{font-weight:600}
+.sv{display:block;width:100%;text-align:start;margin:14px 0 0;padding:12px 14px;border-radius:16px;border:1px solid light-dark(#e6d29a,#4a3d17);background:light-dark(#fff8e3,#221c0c);color:var(--ink)}
+.svh{display:flex;justify-content:space-between;font-size:14px;font-weight:600;color:light-dark(#7a5a00,#ffd48a)}
+.svr{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;margin-top:6px}.svr small{display:block;font-size:12px;color:var(--mute)}.svr b{font-size:18px}
+.svf{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;margin:8px 0}.svf input,.gr input,.gr select{min-height:44px;font-size:16px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);width:100%}.svf input,.gr input{direction:ltr;text-align:left}
+.gr{display:grid;grid-template-columns:minmax(0,1fr) 92px 44px;gap:6px;align-items:center;margin-bottom:6px}
+.chk{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mute);margin:0 0 6px}.chk input{width:18px;height:18px}
 .dayb{margin:14px 0 0;padding:4px 14px 6px;border-radius:16px;background:var(--card)}
 .dh2{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:10px 0 4px}.dh2 h2{margin:0;font-size:15px}.dh2 span{font-size:14px;font-weight:600}
 .dayb .li{border-color:var(--line)}.dayb .empty2{color:var(--mute);font-size:14px;padding:6px 0 10px;margin:0}
@@ -125,6 +131,7 @@ body.hid :is(#wCash,#wCard,#wCardS,#wCashS,#kDay,#kMon,.env .rem,.env .of,.gh sp
 <main class="wrap">
 <section id="v-home" class="view">
   <div id="setup"></div>
+  <div id="savCard"></div>
   <div id="planNote"></div>
   <div id="cats"></div>
   <p class="sample">اضغط على أي بند عشان تسجّل مصروف منه على طول.</p>
@@ -181,7 +188,7 @@ body.hid :is(#wCash,#wCard,#wCardS,#wCashS,#kDay,#kMon,.env .rem,.env .of,.gh sp
 </div>
 
 <style>
-.nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;background:light-dark(#f3f6f4,#151e1c);border-top:1px solid var(--line);box-shadow:0 -6px 18px rgb(0 0 0/.08);padding:4px max(2vw,6px) max(4px,calc(env(safe-area-inset-bottom) - 12px));transform:translateZ(0)}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;background:light-dark(#f3f6f4,#151e1c);border-top:1px solid var(--line);box-shadow:0 -6px 18px rgb(0 0 0/.08);padding:2px max(2vw,6px) max(2px,calc(env(safe-area-inset-bottom) - 24px));transform:translateZ(0)}
 html,body{overscroll-behavior:none}
 .nav a,.nav .nb{display:flex;align-items:center;justify-content:center;min-height:44px;color:var(--mute);text-decoration:none;font-size:14px;border-radius:12px;border:0;background:none;padding:0}
 .nav a.on{color:var(--main);font-weight:600;background:var(--card)}
@@ -262,7 +269,7 @@ const GROUPS=[['fix','ثابتة كل شهر'],['var','مصاريف']];
 const DEF=[['rent','سكن وإيجار','fix'],['bills','فواتير ونت وموبايل','fix'],['subs','اشتراكات','fix'],['gam','جمعية','fix'],['family','مساعدة العيلة','fix'],
 ['home','بيت وسوبرماركت','var'],['eat','أكل برّه وقهوة','var'],['move','مواصلات وبنزين','var'],['fun','خروجات','var'],['wear','لبس وعناية شخصية','var'],['health','صحة ودوا','var'],['gifts','هدايا ومناسبات','var'],['learn','كورسات وكتب','var'],['save','ادخار','var'],['other','حاجات تانية','var']].map(([id,name,g])=>({id,name,g}));
 const SRC=['مرتب','فريلانس','مكافأة','تاني'];
-const S={envs:DEF.map(e=>({...e})),W:{},prefillCard:'',cfg:false,day:todayS(),month:todayS().slice(0,7),alloc:{},al:false,inc:[],exp:[],pay:[],allExp:[],allInc:[],allPay:[],mode:'loading'};
+const S={SV:{cash:0,gold:[],price:0},envs:DEF.map(e=>({...e})),W:{},prefillCard:'',cfg:false,day:todayS(),month:todayS().slice(0,7),alloc:{},al:false,inc:[],exp:[],pay:[],allExp:[],allInc:[],allPay:[],mode:'loading'};
 let store=null,real=null,unsub=[],gUnsub=[],cfgUnsub=null,dirtyAlloc=false,dirtyCfg=false;const opened={};
 let payWay=(()=>{try{return localStorage.getItem('flousy-pay')||'cash'}catch(e){return'cash'}})();
 const grp=e=>e.g==='fix'?'fix':'var';
@@ -312,6 +319,7 @@ function connect(){
     if(dirtyCfg)return;
     S.cfg=true;
     S.envs=c&&Array.isArray(c.envs)&&c.envs.length?c.envs.map(e=>({id:String(e.id),name:String(e.name||''),g:e.g==='fix'?'fix':'var'})):DEF.map(e=>({...e}));
+    const sv=(c&&c.savings)||{};S.SV={cash:+sv.cash||0,price:+sv.price||0,gold:Array.isArray(sv.gold)?sv.gold.map(g=>({id:String(g.id||nid()),grams:+g.grams||0,k:[24,21,18].includes(+g.k)?+g.k:21})):[]};
     const w=(c&&c.wallet)||{};
     S.W={carry:+w.carry||0,carryMonth:typeof w.carryMonth==='string'?w.carryMonth:'',card:+w.card||0,limit:+w.limit||0,due:+w.due||0,start:typeof w.start==='string'?w.start:'',startTs:+w.startTs||0};
     if(!c||!c.wallet){const k=c&&c.card;if(k){S.W.limit=+k.limit||0;S.W.due=+k.due||0;S.prefillCard=k.start?String(k.avail||''):''}}
@@ -339,7 +347,7 @@ function saveAlloc(){
   ta=setTimeout(async()=>{try{await st.saveAlloc(m,{amounts:a})}catch(e){toast('التقسيمة ماتحفظتش، جرّب تاني')}dirtyAlloc=false},600);
 }
 function saveCfg(now){
-  dirtyCfg=true;clearTimeout(tc);const c={envs:S.envs.map(e=>({...e})),wallet:{...S.W}},st=store;
+  dirtyCfg=true;clearTimeout(tc);const c={envs:S.envs.map(e=>({...e})),wallet:{...S.W},savings:{cash:S.SV.cash,price:S.SV.price,gold:S.SV.gold.map(g=>({...g}))}},st=store;
   const go=async()=>{try{await st.saveConfig(c)}catch(e){toast('ماتحفظش، جرّب تاني')}dirtyCfg=false};
   if(now)go();else tc=setTimeout(go,700);
 }
@@ -375,6 +383,7 @@ function calc(){
 }
 const mFmt=new Intl.DateTimeFormat('ar-EG-u-nu-latn',{month:'long',year:'numeric'});
 const dFmt=new Intl.DateTimeFormat('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'long'});
+const dsFmt=new Intl.DateTimeFormat('ar-EG-u-nu-latn',{weekday:'short',day:'numeric',month:'short'});
 
 /* ---------- render ---------- */
 function render(){
@@ -393,9 +402,10 @@ function tween(el,to,html){
   requestAnimationFrame(step);
 }
 let detKind=null;
+function goldTot(){let g=0,v=0;for(const x of S.SV.gold){g+=x.grams;if(S.SV.price)v+=x.grams*S.SV.price*x.k/21}return{g,v}}
 function sumL(l){return l.reduce((s,x)=>s+(+x.amount||0),0)}
 function fillDet(){
-  if(!detKind)return;const c=calc(),B=$('#detB'),T=$('#detT');
+  if(!detKind)return;const ae=document.activeElement;if(ae&&ae.closest&&ae.closest('#detB')&&ae.matches('input,select'))return;const c=calc(),B=$('#detB'),T=$('#detT');
   const rowsOf=(l,k)=>l.map(x=>({...x,k})).sort((a,b)=>String(a.date).localeCompare(String(b.date))||(+a.ts||0)-(+b.ts||0)).map(itemRow).join('');
   const mName=mFmt.format(new Date(c.y,c.mo-1,1));
   if(detKind==='day'){
@@ -416,6 +426,17 @@ function fillDet(){
     <div class="row"><button class="pri" data-go="cardexp">صرفت بالكريديت</button><button class="sec" data-go="pay">سدّدت</button></div>
     <p class="dsec">مصاريف الكريديت في ${esc(mName)}</p>${l.length?rowsOf(l,'expenses'):'<p class="empty2">مفيش.</p>'}
     ${S.pay.length?`<p class="dsec">التسديدات</p>${rowsOf(S.pay,'cardpay')}`:''}`;
+  }else if(detKind==='sav'){
+    T.textContent='مدخراتي';const gT=goldTot();
+    B.innerHTML=`<div class="ds"><div><span>مدخرات كاش</span><b class="num">${fmt(S.SV.cash)}</b></div><div><span>دهب</span><b class="num">${Math.round(gT.g*100)/100} جم</b></div>${gT.v?`<div><span>قيمة الدهب ≈</span><b class="num">${fmt(gT.v)}</b></div><div><span>الإجمالي ≈</span><b class="num">${fmt(S.SV.cash+gT.v)}</b></div>`:''}</div>
+    <p class="dsec">المدخرات الكاش</p>
+    <div class="svf"><input id="svAmt" inputmode="decimal" placeholder="المبلغ" aria-label="المبلغ"><button class="pri" data-sv="in">حطيت</button><button class="sec" data-sv="out">سحبت</button></div>
+    <label class="chk"><input type="checkbox" id="svLink" checked> اخصمها من "معايا" لما أحط، وزوّدها عليه لما أسحب</label>
+    <p class="dsec">الدهب</p>
+    ${S.SV.gold.map(g=>`<div class="gr" data-g="${esc(g.id)}"><input data-gg inputmode="decimal" value="${g.grams||''}" placeholder="جرامات" aria-label="جرامات"><select data-gk aria-label="العيار">${[24,21,18].map(k=>`<option value="${k}"${g.k===k?' selected':''}>عيار ${k}</option>`).join('')}</select><button class="del" data-gx aria-label="امسح">×</button></div>`).join('')}
+    <div class="row" style="margin:4px 0"><button class="sec" data-sv="gadd">+ دهب</button></div>
+    <label class="pr"><span>سعر جرام عيار 21 النهارده<small>اختياري، عشان أحسبلك قيمة الدهب</small></span><input id="svPrice" inputmode="decimal" value="${S.SV.price||''}" placeholder="" aria-label="سعر الجرام"></label>
+    <details class="mgr" style="margin-top:12px"><summary>عدّل رقم المدخرات الكاش</summary><label class="pr"><span>المدخرات الكاش<small>لو الرقم مش مظبوط</small></span><input id="svSet" inputmode="decimal" value="${S.SV.cash||''}" placeholder=""></label></details>`;
   }else{
     T.textContent='معايا كام وليه';
     const l=S.exp.filter(x=>(x.pay||'cash')==='cash');
@@ -432,7 +453,7 @@ function openDet(k){detKind=k;fillDet();$('#det').hidden=false;$('#back').hidden
 function closeDet(){detKind=null;hideA($('#det'));if($('#sheet').hidden&&$('#calc').hidden)hideA($('#back'))}
 function renderHero(c){
   const t=todayS(),isT=S.day===t,p=S.day.split('-').map(Number),dt=new Date(p[0],p[1]-1,p[2]);
-  $('#dName').innerHTML=`${esc(dFmt.format(dt))}${isT?'<em>النهارده</em>':'<em>ارجع للنهارده</em>'}`;
+  $('#dName').innerHTML=`${esc(dsFmt.format(dt))}${isT?'<em>النهارده</em>':'<em>ارجع للنهارده</em>'}`;
   $('#kDayL').textContent=isT?'صرفت النهارده':'صرفت اليوم ده';
   tween($('#kDay'),c.daySp,v=>fmt(v));tween($('#kMon'),c.spent,v=>fmt(v));
   const wc=$('#wCash'),wk=$('#wCard');
@@ -447,12 +468,14 @@ function renderHero(c){
 function renderHome(c){
   const su=$('#setup');
   if(!setupDone()&&S.cfg){
-    if(!su.firstChild)su.innerHTML=`<section class="setup"><h2>خلّينا نظبط الحساب</h2><p>الحساب كله بيمشي من فلوس الشهر: اللي فضل معاك من الشهر اللي فات + دخل الشهر ده. وكل مصروف كاش وكل تسديد كريديت بيتخصم منهم.</p>
-    <label>كان معاك كام قبل قبض الشهر ده؟ (اللي فضل من الشهر اللي فات)<input class="fin" id="sCarry" inputmode="decimal" placeholder=""></label>
+    if(!su.firstChild)su.innerHTML=`<section class="setup"><h2>معاك كام دلوقتي؟</h2><p>اكتب الفلوس اللي معاك فعلًا النهارده، الكاش واللي في حسابك. ومن هنا ورايح كل دخل بيزوّدها، وكل مصروف كاش أو تسديد كريديت بيقللها.</p>
+    <label>معايا دلوقتي<input class="fin" id="sCarry" inputmode="decimal" placeholder=""></label>
     ${S.W.start?'':`<label>المتاح في الكريديت دلوقتي؟<input class="fin" id="sCard" inputmode="decimal" placeholder="" value="${esc(S.prefillCard)}"></label><label>حد الكريديت (اختياري)<input class="fin" id="sLim" inputmode="decimal" placeholder="" value="${S.W.limit||''}"></label>`}
     <button class="pri" id="sSave">تمام</button>
-    <p class="sample">بعدها سجّل قبض الشهر ده من "+ دخل فلوس"، وسجّل اللي صرفته واللي سدّدته من أول الشهر بتواريخه. اللي سجّلته قبل كده هيتحسب لوحده.</p></section>`;
+    <p class="sample">الشهر الجاي مش هيسألك تاني: اللي هيفضل معاك هيترحّل لوحده.</p></section>`;
   }else su.innerHTML='';
+  const gT=goldTot();
+  $('#savCard').innerHTML=S.cfg?`<button class="sv" data-d="sav"><span class="svh"><span>مدخراتي</span><i class="chev">‹</i></span><span class="svr"><span><small>مدخرات كاش</small><b class="num">${fmt(S.SV.cash)} ج</b></span><span><small>دهب</small><b class="num">${gT.g?(Math.round(gT.g*100)/100)+' جم':'—'}</b></span>${gT.v?`<span><small>قيمة الدهب تقريبًا</small><b class="num">${fmt(gT.v)} ج</b></span>`:''}</span></button>`:'';
   $('#planNote').innerHTML=!c.al&&S.al?`<div class="note">لسه ماقسّمتش فلوس الشهر. <a href="#plan">قسّمها</a> عشان تعرف فاضل كام في كل بند.</div>`:'';
   $('#cats').innerHTML=GROUPS.map(([g,label])=>{
     const es=(g==='fix'?[{id:'cardpay',name:'سداد الكريديت',g:'fix',virt:1}]:[]).concat(S.envs.filter(e=>grp(e)===g));if(!es.length)return'';
@@ -601,7 +624,7 @@ $('#aCalc').onclick=()=>openCalc(false);$('#nCalc').onclick=()=>openCalc(false);
 
 document.addEventListener('focusin',e=>{const t=e.target;if(t.matches&&t.matches('input[inputmode]')&&t.value)setTimeout(()=>{try{t.select()}catch(err){}},0)});
 /* ---------- privacy blur ---------- */
-const PSEL='#wCash,#wCard,#wCardS,#wCashS,#kDay,#kMon,.env .rem,.env .of,.gh span,.amt,.pt b,.ds b,.meq b,.dh span:last-child,.mo summary span,.cb b,.pr small';let hidT=null;
+const PSEL='#wCash,#wCard,#wCardS,#wCashS,#kDay,#kMon,.env .rem,.env .of,.gh span,.amt,.pt b,.ds b,.meq b,.dh span:last-child,.mo summary span,.cb b,.pr small,.svr b';let hidT=null;
 function hideNums(){clearTimeout(hidT);document.body.classList.add('hid')}
 function showNums(){document.body.classList.remove('hid');clearTimeout(hidT);hidT=setTimeout(hideNums,10000)}
 document.addEventListener('click',e=>{
@@ -621,6 +644,32 @@ function toast(msg,undo){
 $('#fab').onclick=()=>openSheet('exp');
 document.querySelector('.hero').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b)openDet(b.dataset.d)});
 $('#detX').onclick=closeDet;
+$('#savCard').addEventListener('click',e=>{if(e.target.closest('[data-d=sav]'))openDet('sav')});
+$('#detB').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-sv],[data-gx]');if(!b||detKind!=='sav')return;
+  if(!S.cfg||!store){toast('استنى ثانية');return}
+  if(b.dataset.gx!==undefined){const id=b.closest('.gr').dataset.g;S.SV.gold=S.SV.gold.filter(g=>g.id!==id);saveCfg(true);fillDet();render();return}
+  const k=b.dataset.sv;
+  if(k==='gadd'){S.SV.gold.push({id:nid(),grams:0,k:21});saveCfg(true);fillDet();const ins=$$('#detB [data-gg]');ins.length&&ins[ins.length-1].focus();return}
+  const v=evalX($('#svAmt').value);if(!(v>0)){toast('اكتب المبلغ');$('#svAmt').focus();return}
+  const link=$('#svLink').checked,t=todayS(),ts=Date.now();
+  if(k==='out'&&v>S.SV.cash){toast('المبلغ أكبر من مدخراتك');return}
+  S.SV.cash+=k==='in'?v:-v;saveCfg(true);
+  try{
+    if(link&&k==='in')await store.add('expenses',{id:nid(),amount:v,env:S.envs.some(x=>x.id==='save')?'save':(S.envs[0]||{}).id,pay:'cash',note:'حطيت في المدخرات',date:t,month:t.slice(0,7),ts});
+    if(link&&k==='out')await store.add('income',{id:nid(),amount:v,source:'من المدخرات',note:'سحبت من المدخرات',date:t,month:t.slice(0,7),ts});
+  }catch(err){toast('اتسجّلت في المدخرات بس، ماتسجّلتش في معايا')}
+  $('#svAmt').value='';$('#svAmt').blur();fillDet();render();toast(k==='in'?`المدخرات بقت ${fmt(S.SV.cash)} ج`:`سحبت. المدخرات بقت ${fmt(S.SV.cash)} ج`);
+});
+$('#detB').addEventListener('input',e=>{
+  if(detKind!=='sav'||!S.cfg)return;const t=e.target;
+  if(t.id==='svPrice'){S.SV.price=evalX(t.value)||0;saveCfg();render();return}
+  if(t.id==='svSet'){const v=evalX(t.value);if(!isNaN(v)){S.SV.cash=v;saveCfg();render()}return}
+  const r=t.closest('.gr');if(!r)return;const g=S.SV.gold.find(x=>x.id===r.dataset.g);if(!g)return;
+  if(t.matches('[data-gg]'))g.grams=evalX(t.value)||0;else if(t.matches('[data-gk]'))g.k=+t.value||21;
+  saveCfg();render();
+});
+$('#detB').addEventListener('change',e=>{if(detKind==='sav'&&e.target.matches('[data-gk]')){const r=e.target.closest('.gr');const g=S.SV.gold.find(x=>x.id===r.dataset.g);if(g){g.k=+e.target.value||21;saveCfg();render()}}});
 $('#detB').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const g=b.dataset.go;detKind=null;$('#det').hidden=true;$('#back').classList.remove('out');if(g==='cardexp'){payWay='card';openSheet('exp')}else openSheet(g)});
 $('#aInc').onclick=()=>openSheet('inc');
 $('#aPay').onclick=()=>openSheet('pay');
@@ -629,8 +678,8 @@ $('#setup').addEventListener('click',e=>{
   if(!e.target.closest('#sSave'))return;
   if(!S.cfg||!store){toast('استنى ثانية، لسه بيحمّل');return}
   const carry=evalX($('#sCarry').value);
-  if(isNaN(carry)){toast('اكتب كان معاك كام قبل القبض، ولو مفيش اكتب 0');$('#sCarry').focus();return}
-  S.W={...S.W,carry,carryMonth:todayS().slice(0,7)};
+  if(isNaN(carry)){toast('اكتب معاك كام دلوقتي');$('#sCarry').focus();return}
+  const tmm=todayS().slice(0,7);S.W={...S.W,carry:carry-flowOf(tmm).net,carryMonth:tmm};
   if($('#sCard')){const card=evalX($('#sCard').value);if(!isNaN(card))S.W={...S.W,card,limit:evalX($('#sLim').value)||0,start:todayS(),startTs:Date.now()}}
   $('#setup').innerHTML='';saveCfg(true);render();toast('تمام! كده كل حاجة بتتخصم من فلوس الشهر');
 });
