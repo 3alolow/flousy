@@ -27,7 +27,8 @@
 button,a,input,select{touch-action:manipulation}
 html,body{height:100%;overflow:hidden}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Readex Pro",Tahoma,sans-serif}
-#scr{position:fixed;inset:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+#shell{position:fixed;top:0;left:0;right:0;height:var(--appH,100vh);display:flex;flex-direction:column}
+#scr{flex:1 1 auto;min-height:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;padding-bottom:40px}
 body.lock{overflow:hidden}
 button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -37,8 +38,8 @@ h1{font-size:22px;line-height:1.2;margin:18px 0 8px;text-wrap:balance}h2{font-si
 .sample{font-size:13px;color:var(--mute);margin:10px 0 0}
 .view{animation:fade .28s cubic-bezier(.2,.8,.2,1)}@keyframes fade{from{opacity:0}}
 button{transition:transform .14s ease,background-color .2s,color .2s,border-color .2s}button:active{transform:scale(.96)}
-body.hid :is(#wCash,#wCard,#wCardS,#wCashS,#kDay,#kMon,.env .rem,.env .of,.gh span,.amt,.pt b,.ds b,.meq b,.dh span:last-child,.mo summary span,.cb b,.pr small,.svr b){filter:blur(9px);cursor:pointer;user-select:none}
-:is(#wCash,#wCard,#wCardS,#wCashS,#kDay,#kMon,.env .rem,.env .of,.gh span,.amt,.pt b,.ds b,.meq b,.dh span:last-child,.mo summary span,.cb b,.pr small,.svr b){transition:filter .3s ease}
+body.hid :is(#wCash,#wCard,#wCardS,#wCashS,#kDay,#kMon,.env .rem,.env .of,.gh span,.amt,.pt b,.ds b,.meq b,.dh span:last-child,.mo summary span,.cb b,.pr small,.svr b,.gp b){filter:blur(9px);cursor:pointer;user-select:none}
+:is(#wCash,#wCard,#wCardS,#wCashS,#kDay,#kMon,.env .rem,.env .of,.gh span,.amt,.pt b,.ds b,.meq b,.dh span:last-child,.mo summary span,.cb b,.pr small,.svr b,.gp b){transition:filter .3s ease}
 .eye{display:flex;align-items:center;justify-content:center;width:34px;height:34px;flex:none;border:0;border-radius:12px;background:rgb(255 255 255/.08);color:#fff}
 .eye .o{display:none}body.hid .eye .o{display:block}body.hid .eye .c{display:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -69,6 +70,7 @@ body.hid :is(#wCash,#wCard,#wCardS,#wCashS,#kDay,#kMon,.env .rem,.env .of,.gh sp
 .top{flex-wrap:nowrap;gap:6px}
 .mode{margin:12px 0 0;padding:10px 14px;border-radius:12px;background:light-dark(#fff4dc,#3a2e14);color:light-dark(#6b4a00,#ffd48a);font-size:14px}
 </style>
+<div id="shell">
 <div id="scr">
 <header class="hero">
   <div class="wrap">
@@ -95,10 +97,11 @@ body.hid :is(#wCash,#wCard,#wCardS,#wCashS,#kDay,#kMon,.env .rem,.env .of,.gh sp
 .fin{width:100%;min-height:46px;font-size:18px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);direction:ltr;text-align:left;font-variant-numeric:tabular-nums}
 .ml{margin:14px 0 0;padding:12px 14px;border-radius:14px;background:var(--card);font-size:14px;display:flex;flex-wrap:wrap;gap:4px 14px}
 .ml b{font-weight:600}
-.sv{display:block;width:100%;text-align:start;margin:14px 0 0;padding:12px 14px;border-radius:16px;border:1px solid light-dark(#e6d29a,#4a3d17);background:light-dark(#fff8e3,#221c0c);color:var(--ink)}
+.sv{display:block;width:100%;text-align:start;margin:22px 0 0;padding:12px 14px;border-radius:16px;border:1px solid light-dark(#e6d29a,#4a3d17);background:light-dark(#fff8e3,#221c0c);color:var(--ink)}
 .svh{display:flex;justify-content:space-between;font-size:14px;font-weight:600;color:light-dark(#7a5a00,#ffd48a)}
 .svr{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;margin-top:6px}.svr small{display:block;font-size:12px;color:var(--mute)}.svr b{font-size:18px}
 .svf{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;margin:8px 0}.svf input,.gr input,.gr select{min-height:44px;font-size:16px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);width:100%}.svf input,.gr input{direction:ltr;text-align:left}
+.gp{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border-radius:12px;padding:10px 12px;margin-top:10px}.gp span,.gp small{display:block;font-size:12px;color:var(--mute)}.gp b{font-size:18px}
 .gr{display:grid;grid-template-columns:minmax(0,1fr) 92px 44px;gap:6px;align-items:center;margin-bottom:6px}
 .chk{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mute);margin:0 0 6px}.chk input{width:18px;height:18px}
 .dayb{margin:14px 0 0;padding:4px 14px 6px;border-radius:16px;background:var(--card)}
@@ -131,10 +134,10 @@ body.hid :is(#wCash,#wCard,#wCardS,#wCashS,#kDay,#kMon,.env .rem,.env .of,.gh sp
 <main class="wrap">
 <section id="v-home" class="view">
   <div id="setup"></div>
-  <div id="savCard"></div>
   <div id="planNote"></div>
   <div id="cats"></div>
   <p class="sample">اضغط على أي بند عشان تسجّل مصروف منه على طول.</p>
+  <div id="savCard"></div>
 </section>
 
 <style>
@@ -160,7 +163,7 @@ body.hid :is(#wCash,#wCard,#wCardS,#wCashS,#kDay,#kMon,.env .rem,.env .of,.gh sp
   <div class="row"><button class="sec" id="copyPrev">انسخ تقسيمة الشهر اللي فات</button></div>
   <div id="plan-body"></div>
   <h2>نسخة احتياطية</h2>
-  <p class="sample">إصدار الأبلكيشن: 16 · بياناتك محفوظة على الموبايل ده بس. خد نسخة كل فترة عشان لو غيّرت الموبايل أو مسحت المتصفح.</p>
+  <p class="sample">إصدار الأبلكيشن: 17 · بياناتك محفوظة على الموبايل ده بس. خد نسخة كل فترة عشان لو غيّرت الموبايل أو مسحت المتصفح.</p>
   <div class="row"><button class="sec" id="exp">نزّل نسخة احتياطية</button><label class="sec" style="display:inline-flex;align-items:center;cursor:pointer">رجّع من نسخة<input type="file" id="imp" accept=".json,application/json" hidden></label></div>
 </section>
 
@@ -188,7 +191,7 @@ body.hid :is(#wCash,#wCard,#wCardS,#wCashS,#kDay,#kMon,.env .rem,.env .of,.gh sp
 </div>
 
 <style>
-.nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;background:light-dark(#f3f6f4,#151e1c);border-top:1px solid var(--line);box-shadow:0 -6px 18px rgb(0 0 0/.08);padding:2px max(2vw,6px) max(2px,calc(env(safe-area-inset-bottom) - 24px));transform:translateZ(0)}
+.nav{position:relative;flex:none;z-index:5;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;background:light-dark(#f3f6f4,#151e1c);border-top:1px solid var(--line);box-shadow:0 -6px 18px rgb(0 0 0/.08);padding:4px max(2vw,6px) max(4px,calc(env(safe-area-inset-bottom) - 16px))}
 html,body{overscroll-behavior:none}
 .nav a,.nav .nb{display:flex;align-items:center;justify-content:center;min-height:44px;color:var(--mute);text-decoration:none;font-size:14px;border-radius:12px;border:0;background:none;padding:0}
 .nav a.on{color:var(--main);font-weight:600;background:var(--card)}
@@ -233,6 +236,7 @@ html,body{overscroll-behavior:none}
   <a href="#log" data-v="log">السجل</a>
   <button class="nb" id="nCalc">الحاسبة</button>
 </nav>
+</div>
 <div class="back" id="back" hidden></div>
 <form class="sheet" id="sheet" hidden>
   <h2 id="shT">صرفت كام؟</h2>
@@ -276,6 +280,9 @@ const grp=e=>e.g==='fix'?'fix':'var';
 const envName=id=>(S.envs.find(e=>e.id===id)||{}).name||'بند اتمسح';
 const setupDone=()=>!!S.W.carryMonth;
 
+/* ---------- full-height fix (iOS home-screen app) ---------- */
+const setH=()=>{let h=innerHeight;if(navigator.standalone&&screen.height>h&&Math.abs(screen.width-innerWidth)<2)h=screen.height;document.documentElement.style.setProperty('--appH',h+'px')};
+setH();addEventListener('resize',setH);addEventListener('orientationchange',()=>setTimeout(setH,300));
 /* ---------- storage ---------- */
 function localStore(key){
   let d;try{d=JSON.parse(localStorage.getItem(key))||{}}catch(e){d={}}
@@ -319,7 +326,7 @@ function connect(){
     if(dirtyCfg)return;
     S.cfg=true;
     S.envs=c&&Array.isArray(c.envs)&&c.envs.length?c.envs.map(e=>({id:String(e.id),name:String(e.name||''),g:e.g==='fix'?'fix':'var'})):DEF.map(e=>({...e}));
-    const sv=(c&&c.savings)||{};S.SV={cash:+sv.cash||0,price:+sv.price||0,gold:Array.isArray(sv.gold)?sv.gold.map(g=>({id:String(g.id||nid()),grams:+g.grams||0,k:[24,21,18].includes(+g.k)?+g.k:21})):[]};
+    const sv=(c&&c.savings)||{};S.SV={cash:+sv.cash||0,price:+sv.price||0,gold:Array.isArray(sv.gold)?sv.gold.map(g=>({id:String(g.id||nid()),grams:+g.grams||0,k:[24,22,21,18,14].includes(+g.k)?+g.k:21})):[]};
     const w=(c&&c.wallet)||{};
     S.W={carry:+w.carry||0,carryMonth:typeof w.carryMonth==='string'?w.carryMonth:'',card:+w.card||0,limit:+w.limit||0,due:+w.due||0,start:typeof w.start==='string'?w.start:'',startTs:+w.startTs||0};
     if(!c||!c.wallet){const k=c&&c.card;if(k){S.W.limit=+k.limit||0;S.W.due=+k.due||0;S.prefillCard=k.start?String(k.avail||''):''}}
@@ -402,7 +409,24 @@ function tween(el,to,html){
   requestAnimationFrame(step);
 }
 let detKind=null;
-function goldTot(){let g=0,v=0;for(const x of S.SV.gold){g+=x.grams;if(S.SV.price)v+=x.grams*S.SV.price*x.k/21}return{g,v}}
+let GP=(()=>{try{return JSON.parse(localStorage.getItem('flousy-gold'))||{}}catch(e){return{}}})();
+const p21=()=>S.SV.price||(GP.p24?GP.p24*21/24:0);
+function goldTot(){let g=0,v=0;const p=p21();for(const x of S.SV.gold){g+=x.grams;if(p)v+=x.grams*p*x.k/21}return{g,v}}
+const tFmt=new Intl.DateTimeFormat('ar-EG-u-nu-latn',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+let gpBusy=false;
+async function fetchGold(force){
+  if(gpBusy)return;if(!force&&GP.at&&Date.now()-GP.at<6*3600e3)return;gpBusy=true;
+  const j=async u=>{const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw 0;return r.json()};
+  try{
+    let oz=null,egp=null;
+    try{oz=+(await j('https://api.gold-api.com/price/XAU')).price}catch(e){}
+    if(!(oz>0)){try{oz=+(await j('https://xaus.com/api/v1/spot')).spot_usd_oz}catch(e){}}
+    try{egp=+(await j('https://open.er-api.com/v6/latest/USD')).rates.EGP}catch(e){}
+    if(!(egp>0)){try{egp=+(await j('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json')).usd.egp}catch(e){}}
+    if(oz>0&&egp>0){GP={p24:oz/31.1035*egp,at:Date.now()};try{localStorage.setItem('flousy-gold',JSON.stringify(GP))}catch(e){}render();if(force)toast('اتحدّث سعر الدهب')}
+    else if(force)toast('ماقدرتش أجيب السعر دلوقتي، جرّب بعد شوية أو اكتبه بإيدك');
+  }finally{gpBusy=false}
+}
 function sumL(l){return l.reduce((s,x)=>s+(+x.amount||0),0)}
 function fillDet(){
   if(!detKind)return;const ae=document.activeElement;if(ae&&ae.closest&&ae.closest('#detB')&&ae.matches('input,select'))return;const c=calc(),B=$('#detB'),T=$('#detT');
@@ -433,9 +457,11 @@ function fillDet(){
     <div class="svf"><input id="svAmt" inputmode="decimal" placeholder="المبلغ" aria-label="المبلغ"><button class="pri" data-sv="in">حطيت</button><button class="sec" data-sv="out">سحبت</button></div>
     <label class="chk"><input type="checkbox" id="svLink" checked> اخصمها من "معايا" لما أحط، وزوّدها عليه لما أسحب</label>
     <p class="dsec">الدهب</p>
-    ${S.SV.gold.map(g=>`<div class="gr" data-g="${esc(g.id)}"><input data-gg inputmode="decimal" value="${g.grams||''}" placeholder="جرامات" aria-label="جرامات"><select data-gk aria-label="العيار">${[24,21,18].map(k=>`<option value="${k}"${g.k===k?' selected':''}>عيار ${k}</option>`).join('')}</select><button class="del" data-gx aria-label="امسح">×</button></div>`).join('')}
+    ${S.SV.gold.map(g=>`<div class="gr" data-g="${esc(g.id)}"><input data-gg inputmode="decimal" value="${g.grams||''}" placeholder="جرامات" aria-label="جرامات"><select data-gk aria-label="العيار">${[24,22,21,18,14].map(k=>`<option value="${k}"${g.k===k?' selected':''}>عيار ${k}</option>`).join('')}</select><button class="del" data-gx aria-label="امسح">×</button></div>`).join('')}
     <div class="row" style="margin:4px 0"><button class="sec" data-sv="gadd">+ دهب</button></div>
-    <label class="pr"><span>سعر جرام عيار 21 النهارده<small>اختياري، عشان أحسبلك قيمة الدهب</small></span><input id="svPrice" inputmode="decimal" value="${S.SV.price||''}" placeholder="" aria-label="سعر الجرام"></label>
+    <div class="gp"><div><span>سعر جرام عيار 21</span><b class="num">${p21()?fmt(p21())+' ج':'—'}</b><small>${S.SV.price?'السعر اللي إنت كاتبه':GP.at?'من السعر العالمي · اتحدّث '+esc(tFmt.format(new Date(GP.at))):'لسه ماتحدّثش'}</small></div><button class="sec" data-sv="gp">حدّث السعر</button></div>
+    ${GP.p24&&!S.SV.price?`<p class="sample" style="margin-top:4px">عيار 24: ${fmt(GP.p24)} · عيار 18: ${fmt(GP.p24*18/24)}. ده السعر العالمي محوّل بالجنيه، وسعر الصاغة بيفرق عنه شوية.</p>`:''}
+    <label class="pr"><span>سعر جرام 21 من جولد إيرا<small>اختياري: لو كتبته هستخدمه بدل السعر العالمي · <a href="https://gold-era.eg/gold-price/" target="_blank" rel="noopener" style="color:var(--main);font-weight:600">افتح أسعار جولد إيرا</a></small></span><input id="svPrice" inputmode="decimal" value="${S.SV.price||''}" placeholder="" aria-label="سعر جرام عيار 21"></label>
     <details class="mgr" style="margin-top:12px"><summary>عدّل رقم المدخرات الكاش</summary><label class="pr"><span>المدخرات الكاش<small>لو الرقم مش مظبوط</small></span><input id="svSet" inputmode="decimal" value="${S.SV.cash||''}" placeholder=""></label></details>`;
   }else{
     T.textContent='معايا كام وليه';
@@ -449,7 +475,7 @@ function fillDet(){
     ${S.pay.length?`<p class="dsec">تسديدات الكريديت</p>${rowsOf(S.pay,'cardpay')}`:''}`;
   }
 }
-function openDet(k){detKind=k;fillDet();$('#det').hidden=false;$('#back').hidden=false;$('#detB').scrollTop=0;$('#det').scrollTop=0}
+function openDet(k){detKind=k;if(k==='sav'&&!S.SV.price)fetchGold(false);fillDet();$('#det').hidden=false;$('#back').hidden=false;$('#detB').scrollTop=0;$('#det').scrollTop=0}
 function closeDet(){detKind=null;hideA($('#det'));if($('#sheet').hidden&&$('#calc').hidden)hideA($('#back'))}
 function renderHero(c){
   const t=todayS(),isT=S.day===t,p=S.day.split('-').map(Number),dt=new Date(p[0],p[1]-1,p[2]);
@@ -624,7 +650,7 @@ $('#aCalc').onclick=()=>openCalc(false);$('#nCalc').onclick=()=>openCalc(false);
 
 document.addEventListener('focusin',e=>{const t=e.target;if(t.matches&&t.matches('input[inputmode]')&&t.value)setTimeout(()=>{try{t.select()}catch(err){}},0)});
 /* ---------- privacy blur ---------- */
-const PSEL='#wCash,#wCard,#wCardS,#wCashS,#kDay,#kMon,.env .rem,.env .of,.gh span,.amt,.pt b,.ds b,.meq b,.dh span:last-child,.mo summary span,.cb b,.pr small,.svr b';let hidT=null;
+const PSEL='#wCash,#wCard,#wCardS,#wCashS,#kDay,#kMon,.env .rem,.env .of,.gh span,.amt,.pt b,.ds b,.meq b,.dh span:last-child,.mo summary span,.cb b,.pr small,.svr b,.gp b';let hidT=null;
 function hideNums(){clearTimeout(hidT);document.body.classList.add('hid')}
 function showNums(){document.body.classList.remove('hid');clearTimeout(hidT);hidT=setTimeout(hideNums,10000)}
 document.addEventListener('click',e=>{
@@ -650,6 +676,7 @@ $('#detB').addEventListener('click',async e=>{
   if(!S.cfg||!store){toast('استنى ثانية');return}
   if(b.dataset.gx!==undefined){const id=b.closest('.gr').dataset.g;S.SV.gold=S.SV.gold.filter(g=>g.id!==id);saveCfg(true);fillDet();render();return}
   const k=b.dataset.sv;
+  if(k==='gp'){fetchGold(true);return}
   if(k==='gadd'){S.SV.gold.push({id:nid(),grams:0,k:21});saveCfg(true);fillDet();const ins=$$('#detB [data-gg]');ins.length&&ins[ins.length-1].focus();return}
   const v=evalX($('#svAmt').value);if(!(v>0)){toast('اكتب المبلغ');$('#svAmt').focus();return}
   const link=$('#svLink').checked,t=todayS(),ts=Date.now();
@@ -745,7 +772,7 @@ function route(){
 }
 addEventListener('hashchange',()=>{route();$('#scr').scrollTop=0});
 route();render();
-real=localStore('flousy-v1');S.mode='app';store=real;updMode();connect();
+real=localStore('flousy-v1');S.mode='app';store=real;updMode();connect();fetchGold(false);
 $('#exp').onclick=()=>{
   let raw='{}';try{raw=localStorage.getItem('flousy-v1')||'{}'}catch(e){}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([raw],{type:'application/json'}));a.download=`flousy-backup-${todayS()}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
