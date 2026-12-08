@@ -103,6 +103,9 @@ body:not([data-v=home]) .big{font-size:28px}body:not([data-v=home]) .lbl{display
 .cc .bar{background:rgb(255 255 255/.15);margin:4px 0 0}.cc .bar i{background:var(--acc)}
 .cc button{min-height:40px;padding:0 16px;border-radius:999px;border:0;background:var(--acc);color:#1d1400;font-weight:700}.cc button.alt{background:transparent;color:#fff;border:1px solid rgb(255 255 255/.35);font-weight:500}
 .cc .r{flex-wrap:wrap}
+.link{background:none;border:0;color:var(--main);font-weight:600;min-height:36px;padding:0;text-align:start;justify-self:start}
+.sr{display:grid;grid-template-columns:minmax(0,1fr) 110px 40px;gap:6px;margin-bottom:6px}.sr select,.sr input{min-height:42px;font-size:16px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);width:100%}.sr input{direction:ltr;text-align:left}.sr .del{width:40px;height:42px}
+.mo{border:1px solid var(--line);border-radius:14px;margin-top:10px;padding:0 14px}.mo summary{min-height:58px;display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer;list-style:none}.mo summary::-webkit-details-marker{display:none}.mo summary span{color:var(--mute);font-size:13px;text-align:end}.mo[open] summary{border-bottom:1px solid var(--line)}.mo .now{font-size:11px;background:var(--main);color:#fff;border-radius:999px;padding:1px 8px;margin-inline-start:6px;font-weight:500}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}.seg .chip{min-height:42px}
 </style>
 <main class="wrap">
@@ -151,7 +154,7 @@ body:not([data-v=home]) .big{font-size:28px}body:not([data-v=home]) .lbl{display
 .empty{padding:28px 16px;text-align:center;color:var(--mute);background:var(--card);border-radius:14px;margin-top:16px}
 </style>
 <section id="v-log" class="view" hidden>
-  <h1>سجل الشهر</h1>
+  <h1>السجل</h1>
   <select class="sel" id="fEnv" aria-label="فلتر"></select>
   <div id="logList"></div>
 </section>
@@ -210,7 +213,9 @@ body:not([data-v=home]) .big{font-size:28px}body:not([data-v=home]) .lbl{display
   <input id="amt" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="المبلغ">
   <div class="seg" id="payWay"></div>
   <div class="chips" id="chips"></div>
-  <input id="note" maxlength="80" placeholder="على إيه؟ (اختياري)" aria-label="ملاحظة">
+  <button type="button" class="link" id="splitBtn"></button>
+  <div id="split" hidden><div id="splitRows"></div><div class="row" style="margin:0;align-items:center"><button type="button" class="sec" id="addRow">+ ظرف تاني</button><span id="splitLeft" class="sample" style="margin:0"></span></div></div>
+  <input id="note" maxlength="80" placeholder="تعليق: قهوة مع عمر في القعدة… (اختياري)" aria-label="تعليق">
   <input id="date" type="date" aria-label="التاريخ">
   <div class="row"><button type="submit" class="pri">سجّل</button><button type="button" class="sec" id="cancel">إلغاء</button></div>
 </form>
@@ -232,7 +237,7 @@ const DEF=[['rent','سكن وإيجار','fix',25],['bills','فواتير ونت
 ['fun','خروجات وترفيه','me',5],['wear','لبس وعناية شخصية','me',4],['health','صحة ودوا','me',3],['gifts','هدايا ومناسبات','me',2],['family','مساعدة العيلة','me',4],['learn','كورسات وكتب','me',3],
 ['gam','جمعية','fut',5],['save','ادخار','fut',7],['emerg','فلوس طوارئ','fut',5]].map(([id,name,g,pct])=>({id,name,g,pct}));
 const SRC=['مرتب','فريلانس','مكافأة','تاني'];
-const S={card:{limit:0,due:0,open:0},allCard:[],allPaid:[],pay:[],envs:DEF.map(e=>({...e})),cfg:false,month:todayS().slice(0,7),alloc:{},al:false,inc:[],exp:[],demo:false,mode:'loading'};
+const S={card:{limit:0,due:0,avail:0,start:'',startTs:0},allExp:[],allInc:[],allPay:[],pay:[],envs:DEF.map(e=>({...e})),cfg:false,month:todayS().slice(0,7),alloc:{},al:false,inc:[],exp:[],demo:false,mode:'loading'};
 let store=null,real=null,unsub=[],gUnsub=[],cfgUnsub=null,dirtyAlloc=false,dirtyCfg=false;const opened={};
 let payWay=(()=>{try{return localStorage.getItem('flousy-pay')||'cash'}catch(e){return'cash'}})();
 const grp=e=>GK.includes(e.g)?e.g:'me';
@@ -282,12 +287,12 @@ function connect(){
   cfgUnsub=store.watchConfig(c=>{
     if(dirtyCfg)return;
     S.cfg=true;
-    S.card={limit:+(c&&c.card&&c.card.limit)||0,due:+(c&&c.card&&c.card.due)||0,open:+(c&&c.card&&c.card.open)||0};
+    {const k=(c&&c.card)||{};S.card={limit:+k.limit||0,due:+k.due||0,avail:+k.avail||0,start:typeof k.start==='string'?k.start:'',startTs:+k.startTs||0}}
     S.envs=c&&Array.isArray(c.envs)&&c.envs.length?c.envs.map(e=>({id:String(e.id),name:String(e.name||''),g:GK.includes(e.g)?e.g:'me',pct:+e.pct||0})):DEF.map(e=>({...e}));
     render();
   });
-  gUnsub.forEach(f=>{try{f&&f()}catch(e){}});S.allCard=[];S.allPaid=[];
-  gUnsub=[store.watchWhere('expenses','pay','card',l=>{S.allCard=l;render()}),store.watchAll('cardpay',l=>{S.allPaid=l;render()})];
+  gUnsub.forEach(f=>{try{f&&f()}catch(e){}});S.allExp=[];S.allInc=[];S.allPay=[];
+  gUnsub=[store.watchAll('expenses',l=>{S.allExp=l;render()}),store.watchAll('income',l=>{S.allInc=l;render()}),store.watchAll('cardpay',l=>{S.allPay=l;render()})];
   watchMonth();
 }
 function watchMonth(){
@@ -315,15 +320,19 @@ function saveCfg(){
 /* ---------- numbers ---------- */
 function calc(){
   const inc=S.inc.reduce((s,x)=>s+(+x.amount||0),0);
-  const by={};let spent=0,cardM=0;
-  for(const x of S.exp){const a=+x.amount||0;by[x.env]=(by[x.env]||0)+a;spent+=a;if(x.pay==='card')cardM+=a}
-  const sum=l=>l.reduce((s,x)=>s+(+x.amount||0),0),paidM=sum(S.pay),debt=(+S.card.open||0)+sum(S.allCard)-sum(S.allPaid);
+  const by={};let spent=0,cardM=0,oldM=0;
+  for(const x of S.exp){const a=+x.amount||0;by[x.env]=(by[x.env]||0)+a;spent+=a;if(x.pay==='card')cardM+=a;else if(x.pay==='old')oldM+=a}
+  const sum=l=>l.reduce((s,x)=>s+(+x.amount||0),0),paidM=sum(S.pay);
+  const cnt=x=>!S.card.start||(String(x.date)>=S.card.start&&(+x.ts||0)>S.card.startTs);
+  const cardSince=sum(S.allExp.filter(x=>x.pay==='card'&&cnt(x))),paidSince=sum(S.allPay.filter(cnt));
+  const avail=S.card.start?S.card.avail-cardSince+paidSince:(S.card.limit?S.card.limit-(cardSince-paidSince):null);
+  const reserved=Math.max(0,cardSince-paidSince),debt=S.card.limit&&avail!==null?S.card.limit-avail:cardSince-paidSince;
   const al=S.envs.reduce((s,e)=>s+(+S.alloc[e.id]||0),0);
   const [y,mo]=S.month.split('-').map(Number),dim=new Date(y,mo,0).getDate();
   const t=todayS(),cur=t.slice(0,7)===S.month,past=S.month<t.slice(0,7);
   const day=cur?+t.slice(8):past?dim:0,left=cur?dim-day+1:0;
   let flex=0;for(const e of S.envs)if(grp(e)==='day'||grp(e)==='me')flex+=Math.max(0,(+S.alloc[e.id]||0)-(by[e.id]||0));
-  return{inc,by,spent,al,dim,day,left,cur,flex,y,mo,cardM,paidM,debt,cash:inc-(spent-cardM)-paidM};
+  return{inc,by,spent,al,dim,day,left,cur,flex,y,mo,cardM,paidM,debt,avail,reserved,cash:inc-(spent-cardM-oldM)-paidM};
 }
 const mFmt=new Intl.DateTimeFormat('ar-EG-u-nu-latn',{month:'long',year:'numeric'});
 const dFmt=new Intl.DateTimeFormat('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'long'});
@@ -344,6 +353,7 @@ function renderHero(c){
   let hint='';
   if(!c.inc&&!S.exp.length)hint='ابدأ بتسجيل دخل الشهر، وبعدين وزّعه على الظروف.';
   else if(c.cur&&c.al>0)hint=`تقدر تصرف النهارده حوالي ${fmt(c.flex/c.left)} ج من مصاريفك اليومية وبتاعتك.`;
+  if(c.reserved>0)hint+=`${hint?' ':''}(منهم ${fmt(c.reserved)} ج محجوزين لسداد الكارت)`;
   $('#hDaily').textContent=hint;
 }
 function renderHome(c){
@@ -359,11 +369,12 @@ function renderHome(c){
   }).join('');
 }
 function renderCard(c){
-  const lim=S.card.limit,dbt=Math.round(c.debt);
+  const lim=S.card.limit,av=c.avail;
   let due='';if(S.card.due&&c.cur){const left=S.card.due-c.day;due=left>0?` · ميعاد السداد بعد ${left} يوم`:left===0?' · النهارده آخر ميعاد للسداد':''}
-  $('#cc').innerHTML=`<div class="r"><div><span>${dbt<0?'ليك رصيد على الكريديت كارد':'عليك للكريديت كارد'}</span><b class="num">${fmt(Math.abs(dbt))} ج</b></div><div class="row" style="margin:0"><button id="spendCard" class="alt">صرفت بالكارت</button><button id="payCard">سدّد</button></div></div>
-  ${!S.card.open&&!S.allCard.length&&!S.allPaid.length?'<small>عليك فلوس للكارت من قبل؟ اكتبها في "رصيد الكارت دلوقتي" في صفحة <a href="#plan" style="color:#ffd48a">التوزيع</a>.</small>':''}
-  ${lim?`<span class="bar"><i style="width:${Math.min(100,Math.max(0,dbt)/lim*100)}%"></i></span><small>متاح ${fmt(Math.max(0,lim-dbt))} من حد ${fmt(lim)}</small>`:''}
+  $('#cc').innerHTML=`<div class="r"><div><span>${av!==null?'المتاح في الكريديت كارد':'الكريديت كارد'}</span><b class="num">${av!==null?fmt(av)+' ج':'—'}</b></div><div class="row" style="margin:0"><button id="spendCard" class="alt">صرفت بالكارت</button><button id="payCard">سدّد</button></div></div>
+  ${av===null?'<small>اكتب المتاح في الكارت دلوقتي من صفحة <a href="#plan" style="color:#ffd48a">التوزيع</a> ← إعدادات الكريديت كارد، وكل صرفة بالكارت هتتخصم منه.</small>':''}
+  ${lim&&av!==null?`<span class="bar"><i style="width:${Math.min(100,Math.max(0,lim-av)/lim*100)}%"></i></span><small>عليك للبنك ${fmt(Math.max(0,lim-av))} من حد ${fmt(lim)}</small>`:''}
+  ${c.reserved>0?`<small>محجوز لسداد الكارت: ${fmt(c.reserved)} ج، دي مصاريف اتسجلت بالكارت ولازم فلوسها تفضل في حسابك</small>`:''}
   <small>الشهر ده: صرفت عليه ${fmt(c.cardM)} · سدّدت ${fmt(c.paidM)}${due}</small>`;
 }
 function renderPlanTop(c){
@@ -379,25 +390,34 @@ function renderPlan(c){
   }).join('')+`<details class="mgr" data-k="env"${opened.env?' open':''}><summary>عدّل الظروف: الأسماء والمجموعات والنسب</summary>
   ${S.envs.map(e=>`<div class="mg" data-id="${esc(e.id)}"><input data-n value="${esc(e.name)}" aria-label="اسم الظرف"><select data-g aria-label="المجموعة">${GROUPS.map(([g,l])=>`<option value="${g}"${grp(e)===g?' selected':''}>${l}</option>`).join('')}</select><input data-p inputmode="numeric" value="${esc(e.pct)}" aria-label="النسبة المقترحة"><button class="del" data-del aria-label="امسح الظرف">×</button></div>`).join('')}
   <p id="pctTot" class="sample"></p><div class="row"><button class="sec" id="addEnv">+ ظرف جديد</button><button class="sec" id="resetEnv">رجّع الظروف المقترحة</button></div></details>
-  <details class="mgr" data-k="card"${opened.card?' open':''}><summary>إعدادات الكريديت كارد</summary><label class="pr"><span>رصيد الكارت دلوقتي<small>المديونية اللي عليك قبل ما تبدأ تستخدم فلوسي</small></span><input data-card="open" inputmode="numeric" value="${S.card.open||''}" placeholder="0"></label><label class="pr"><span>حد الكارت<small>اختياري، عشان تشوف المتاح</small></span><input data-card="limit" inputmode="numeric" value="${S.card.limit||''}" placeholder="0"></label><label class="pr"><span>يوم السداد كل شهر<small>من 1 لـ 31</small></span><input data-card="due" inputmode="numeric" value="${S.card.due||''}" placeholder="25"></label></details>`;
+  <details class="mgr" data-k="card"${opened.card?' open':''}><summary>إعدادات الكريديت كارد</summary><label class="pr"><span>المتاح في الكارت دلوقتي<small>زي ما مكتوب في أبلكيشن البنك النهارده، وكل صرفة بالكارت بعد كده هتتخصم منه</small></span><input data-card="avail" inputmode="numeric" value="${S.card.start?S.card.avail:''}" placeholder="0"></label><label class="pr"><span>حد الكارت<small>اختياري، عشان تشوف المتاح</small></span><input data-card="limit" inputmode="numeric" value="${S.card.limit||''}" placeholder="0"></label><label class="pr"><span>يوم السداد كل شهر<small>من 1 لـ 31</small></span><input data-card="due" inputmode="numeric" value="${S.card.due||''}" placeholder="25"></label></details>`;
   renderPlanTop(c);
 }
+const openM=new Set();
 function renderLog(){
   const f=$('#fEnv'),fv=f.value||'all';
   f.innerHTML=`<option value="all">كل حاجة</option><option value="inc">الدخل بس</option><option value="card">مصاريف الكارت</option><option value="pay">تسديد الكارت</option>`+S.envs.map(e=>`<option value="${esc(e.id)}">${esc(e.name)}</option>`).join('');
   f.value=[...f.options].some(o=>o.value===fv)?fv:'all';
-  let items=[...S.exp.map(x=>({...x,k:'expenses'})),...S.inc.map(x=>({...x,k:'income'})),...S.pay.map(x=>({...x,k:'cardpay'}))];
+  let items=[...S.allExp.map(x=>({...x,k:'expenses'})),...S.allInc.map(x=>({...x,k:'income'})),...S.allPay.map(x=>({...x,k:'cardpay'}))];
   if(f.value==='inc')items=items.filter(x=>x.k==='income');else if(f.value==='pay')items=items.filter(x=>x.k==='cardpay');else if(f.value==='card')items=items.filter(x=>x.pay==='card');else if(f.value!=='all')items=items.filter(x=>x.env===f.value);
-  items.sort((a,b)=>String(b.date).localeCompare(String(a.date))||(+b.ts||0)-(+a.ts||0));
   if(!items.length){$('#logList').innerHTML=`<div class="empty">مفيش حاجة متسجلة هنا لسه.<br>دوس "صرفت" تحت أو "+ دخل جديد" فوق.</div>`;return}
-  let h='',last='';
-  for(const x of items){
-    if(x.date!==last){last=x.date;const p=String(x.date).split('-').map(Number);h+=`<p class="dh">${p.length===3?esc(dFmt.format(new Date(p[0],p[1]-1,p[2]))):esc(x.date)}</p>`}
-    const inc=x.k==='income',cp=x.k==='cardpay',title=x.note||(inc?x.source:cp?'تسديد الكريديت كارد':envName(x.env));
-    h+=`<div class="li"><div><b>${esc(title)}</b><small>${esc(inc?(x.source||'دخل'):cp?'تسديد كارت':envName(x.env)+(x.pay==='card'?' · كارت':''))}</small></div><span class="amt num${inc?' in':''}">${inc?'+':'−'}${fmt(x.amount)}</span><button class="del" data-rm="${esc(x.id)}" data-k="${x.k}" aria-label="امسح">×</button></div>`;
-  }
-  $('#logList').innerHTML=h;
+  items.sort((a,b)=>String(a.date).localeCompare(String(b.date))||(+a.ts||0)-(+b.ts||0));
+  const byM=new Map();for(const x of items){const m=String(x.month||String(x.date).slice(0,7));if(!byM.has(m))byM.set(m,[]);byM.get(m).push(x)}
+  const cm=todayS().slice(0,7);
+  $('#logList').innerHTML=[...byM.keys()].sort().map(m=>{
+    const l=byM.get(m),sp=l.filter(x=>x.k==='expenses').reduce((s,x)=>s+(+x.amount||0),0),inc=l.filter(x=>x.k==='income').reduce((s,x)=>s+(+x.amount||0),0);
+    const [y,mo]=m.split('-').map(Number);
+    let h='',last='';
+    for(const x of l){
+      if(x.date!==last){last=x.date;const p=String(x.date).split('-').map(Number);h+=`<p class="dh">${p.length===3?esc(dFmt.format(new Date(p[0],p[1]-1,p[2]))):esc(x.date)}</p>`}
+      const isI=x.k==='income',cp=x.k==='cardpay',title=x.note||(isI?x.source:cp?'تسديد الكريديت كارد':envName(x.env));
+      const sub=isI?(x.source||'دخل'):cp?'تسديد كارت':envName(x.env)+(x.pay==='card'?' · كارت':x.pay==='old'?' · من تسديد الكارت':'')+(x.grp&&x.total?` · جزء من ${fmt(x.total)}`:'');
+      h+=`<div class="li"><div><b>${esc(title)}</b><small>${esc(sub)}</small></div><span class="amt num${isI?' in':''}">${isI?'+':'−'}${fmt(x.amount)}</span><button class="del" data-rm="${esc(x.id)}" data-k="${x.k}" aria-label="امسح">×</button></div>`;
+    }
+    return `<details class="mo" data-m="${esc(m)}"${openM.has(m)?' open':''}><summary><b>${y&&mo?esc(mFmt.format(new Date(y,mo-1,1))):esc(m)}${m===cm?'<em class="now">الشهر ده</em>':''}</b><span class="num">صرف ${fmt(sp)}${inc?` · دخل ${fmt(inc)}`:''}</span></summary>${h}</details>`;
+  }).join('');
 }
+$('#logList').addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('.mo')){d.open?openM.add(d.dataset.m):openM.delete(d.dataset.m)}},true);
 let dayData=[],todayIdx=-1;
 function renderStats(c){
   dayData=Array.from({length:c.dim},()=>0);
@@ -427,25 +447,43 @@ function drawDay(){
 const ro=new ResizeObserver(drawDay);ro.observe(svg);
 
 /* ---------- sheet ---------- */
-let kind='exp',sel=null;
+let kind='exp',sel=null,splitOn=false,rows=[];
 function openSheet(k,env){
   if(!store){toast('استنى ثانية، لسه بيحمّل');return}
   kind=k;sel=k==='exp'?(env||(()=>{try{return localStorage.getItem('flousy-last')}catch(e){return null}})()):SRC[0];
   if(k==='exp'&&!S.envs.some(e=>e.id===sel))sel=null;
   if(k==='pay')sel=null;
+  splitOn=false;rows=[];
   $('#shT').textContent=k==='exp'?'صرفت كام؟':k==='inc'?'دخل كام؟':'سدّدت كام للكريديت كارد؟';
   $('#amt').value='';$('#note').value='';
   const t=todayS();$('#date').value=t.slice(0,7)===S.month?t:S.month+'-01';
   drawChips();$('#back').hidden=$('#sheet').hidden=false;document.body.classList.add('lock');setTimeout(()=>$('#amt').focus(),60);
 }
+function drawSplit(){
+  const b=$('#splitBtn');b.hidden=kind==='inc';
+  b.textContent=kind==='pay'?(splitOn?'− من غير تحميل على ظروف':'+ حمّل التسديد ده على ظروف (لو كان لمصاريف ماتسجلتش)'):(splitOn?'− ظرف واحد بس':'+ قسّم المبلغ على أكتر من ظرف');
+  $('#split').hidden=!splitOn;
+  $('#splitRows').innerHTML=rows.map((r,i)=>`<div class="sr" data-i="${i}"><select data-se aria-label="الظرف">${S.envs.map(e=>`<option value="${esc(e.id)}"${e.id===r.env?' selected':''}>${esc(e.name)}</option>`).join('')}</select><input data-sa inputmode="decimal" placeholder="0" value="${esc(r.amt)}" aria-label="المبلغ"><button type="button" class="del" data-sx aria-label="شيل">×</button></div>`).join('');
+  splitLeftUpd();
+}
+function splitLeftUpd(){const tot=parseFloat(norm($('#amt').value))||0,sm=rows.reduce((s,r)=>s+(parseFloat(norm(r.amt))||0),0),d=Math.round(tot-sm);$('#splitLeft').textContent=d===0?'المجموع مظبوط':d>0?`فاضل ${fmt(d)} تقسّمه`:`زيادة ${fmt(-d)} عن المبلغ`}
+const newRow=()=>{const used=rows.map(r=>r.env);return{env:(S.envs.find(e=>!used.includes(e.id))||S.envs[0]||{}).id,amt:''}};
 function drawChips(){
+  drawSplit();
   const pw=$('#payWay');pw.hidden=kind!=='exp';pw.innerHTML=[['cash','كاش / حساب'],['card','كريديت كارد']].map(([v,l])=>`<button type="button" class="chip" data-p="${v}" aria-pressed="${payWay===v}">${l}</button>`).join('');
-  const dbt=Math.round(calc().debt);
+  const cc0=calc(),dbt=Math.round(S.card.limit&&cc0.avail!==null?cc0.debt:cc0.reserved);
   const list=kind==='exp'?S.envs.map(e=>[e.id,e.name]):kind==='inc'?SRC.map(s=>[s,s]):(dbt>0?[['all',`سدّد كله (${fmt(dbt)})`]]:[]);
+  $('#chips').hidden=kind==='exp'&&splitOn;$('#payWay').hidden=kind!=='exp';
   $('#chips').innerHTML=list.map(([v,l])=>`<button type="button" class="chip" data-c="${esc(v)}" aria-pressed="${v===sel}">${esc(l)}</button>`).join('');
 }
 const closeSheet=()=>{$('#amt').blur();$('#back').hidden=$('#sheet').hidden=true;document.body.classList.remove('lock')};
-$('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;if(kind==='pay'){$('#amt').value=Math.round(calc().debt);return}sel=b.dataset.c;drawChips()});
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;if(kind==='pay'){const c=calc();$('#amt').value=Math.round(S.card.limit&&c.avail!==null?c.debt:c.reserved);splitLeftUpd();return}sel=b.dataset.c;drawChips()});
+$('#splitBtn').onclick=()=>{splitOn=!splitOn;if(splitOn&&!rows.length){const a=newRow();if(sel&&kind==='exp')a.env=sel;rows=[a];rows.push(newRow())}drawChips()};
+$('#addRow').onclick=()=>{rows.push(newRow());drawSplit()};
+$('#amt').addEventListener('input',()=>{if(splitOn)splitLeftUpd()});
+$('#splitRows').addEventListener('input',e=>{const r=e.target.closest('.sr');if(!r)return;const x=rows[+r.dataset.i];if(e.target.matches('[data-sa]'))x.amt=e.target.value;if(e.target.matches('[data-se]'))x.env=e.target.value;splitLeftUpd()});
+$('#splitRows').addEventListener('change',e=>{const r=e.target.closest('.sr');if(r&&e.target.matches('[data-se]'))rows[+r.dataset.i].env=e.target.value});
+$('#splitRows').addEventListener('click',e=>{const b=e.target.closest('[data-sx]');if(!b)return;rows.splice(+b.closest('.sr').dataset.i,1);if(!rows.length)splitOn=false;drawChips()});
 $('#payWay').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;payWay=b.dataset.p;try{localStorage.setItem('flousy-pay',payWay)}catch(err){}drawChips()});
 $('#back').onclick=closeSheet;$('#cancel').onclick=closeSheet;
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeSheet()});
@@ -453,18 +491,35 @@ $('#sheet').addEventListener('submit',async e=>{
   e.preventDefault();
   const amount=parseFloat(norm($('#amt').value));
   if(!(amount>0)){toast('اكتب المبلغ الأول');$('#amt').focus();return}
-  if(kind==='exp'&&!sel){toast('اختار الظرف اللي هتصرف منه');return}
-  const date=$('#date').value||todayS(),month=date.slice(0,7),note=$('#note').value.trim().slice(0,80);
-  const o=kind==='exp'?{id:nid(),amount,env:sel,pay:payWay,note,date,month,ts:Date.now()}:kind==='inc'?{id:nid(),amount,source:sel,note,date,month,ts:Date.now()}:{id:nid(),amount,note,date,month,ts:Date.now()};
-  const coll=kind==='exp'?'expenses':kind==='inc'?'income':'cardpay';
+  let parts=null;
+  if(splitOn&&kind!=='inc'){
+    parts=rows.map(r=>({env:r.env,amt:parseFloat(norm(r.amt))||0})).filter(r=>r.amt>0&&S.envs.some(e=>e.id===r.env));
+    if(!parts.length){toast('اكتب مبلغ كل ظرف');return}
+    const sm=parts.reduce((s,r)=>s+r.amt,0);
+    if(Math.abs(sm-amount)>=1){toast(`مجموع الظروف ${fmt(sm)} مش زي المبلغ ${fmt(amount)}`);return}
+  }
+  if(kind==='exp'&&!parts&&!sel){toast('اختار الظرف اللي هتصرف منه');return}
+  const date=$('#date').value||todayS(),month=date.slice(0,7),note=$('#note').value.trim().slice(0,80),ts=Date.now(),g=nid();
+  const adds=[];
+  if(kind==='exp'){
+    if(parts)parts.forEach((r,i)=>adds.push(['expenses',{id:nid(),amount:r.amt,env:r.env,pay:payWay,note,date,month,ts:ts+i,grp:g,total:amount}]));
+    else adds.push(['expenses',{id:nid(),amount,env:sel,pay:payWay,note,date,month,ts}]);
+  }else if(kind==='inc')adds.push(['income',{id:nid(),amount,source:sel,note,date,month,ts}]);
+  else{
+    adds.push(['cardpay',{id:nid(),amount,note,date,month,ts,grp:parts?g:undefined}]);
+    if(parts)parts.forEach((r,i)=>adds.push(['expenses',{id:nid(),amount:r.amt,env:r.env,pay:'old',note,date,month,ts:ts+i+1,grp:g,total:amount}]));
+  }
+  adds.forEach(([,o])=>{Object.keys(o).forEach(k=>o[k]===undefined&&delete o[k])});
   closeSheet();
   try{
-    await store.add(coll,o);
-    if(kind==='exp'){try{localStorage.setItem('flousy-last',sel)}catch(e){}}
+    for(const [c,o] of adds)await store.add(c,o);
+    const s0=parts?parts[0].env:sel;
+    if(kind==='exp'){try{localStorage.setItem('flousy-last',s0)}catch(e){}}
     if(month!==S.month)toast('اتسجّل في شهر تاني');
-    else if(kind==='exp'){const c=calc(),r=(+S.alloc[sel]||0)-(c.by[sel]||0);toast(`${o.pay==='card'?'اتسجّل على الكارت':'اتسجّل'}. فاضل في ${envName(sel)} ${r<0?'−':''}${fmt(Math.abs(r))} ج`)}
+    else if(kind==='exp'&&parts)toast(`اتسجّل ومتقسّم على ${parts.length} ظروف`);
+    else if(kind==='exp'){const c=calc(),r=(+S.alloc[sel]||0)-(c.by[sel]||0);toast(`${payWay==='card'?'اتسجّل على الكارت':'اتسجّل'}. فاضل في ${envName(sel)} ${r<0?'−':''}${fmt(Math.abs(r))} ج`)}
     else if(kind==='inc')toast('الدخل اتسجّل');
-    else{const r=Math.round(calc().debt);toast(r>0?`اتسجّل التسديد. فاضل عليك ${fmt(r)} ج`:'اتسجّل التسديد. الكارت خلص')}
+    else{const c=calc();toast(c.avail!==null?`اتسجّل التسديد. المتاح في الكارت بقى ${fmt(c.avail)} ج`:'اتسجّل التسديد')}
   }catch(err){toast('ماتسجّلش، جرّب تاني')}
 });
 
@@ -485,7 +540,7 @@ $('#mPrev').onclick=()=>shift(-1);$('#mNext').onclick=()=>shift(1);
 $('#fEnv').onchange=renderLog;
 $('#logList').addEventListener('click',async e=>{
   const b=e.target.closest('[data-rm]');if(!b)return;
-  const k=b.dataset.k,list=k==='expenses'?S.exp:k==='income'?S.inc:S.pay,o=list.find(x=>x.id===b.dataset.rm);if(!o)return;
+  const k=b.dataset.k,list=k==='expenses'?S.allExp:k==='income'?S.allInc:S.allPay,o=list.find(x=>x.id===b.dataset.rm);if(!o)return;
   const st=store;
   try{await st.remove(k,o.id);toast('اتمسح',()=>st.add(k,o))}catch(err){toast('ماتمسحش، جرّب تاني')}
 });
@@ -493,7 +548,7 @@ const pb=$('#plan-body');
 pb.addEventListener('input',e=>{
   const t=e.target;
   if(t.dataset.a!==undefined){if(!S.al)return;const v=parseFloat(norm(t.value))||0;if(v)S.alloc[t.dataset.a]=v;else delete S.alloc[t.dataset.a];saveAlloc();const c=calc();renderPlanTop(c);renderHero(c);renderHome(c);return}
-  if(t.dataset.card!==undefined){if(!S.cfg){toast('استنى ثانية، لسه بيحمّل');return}let v=Math.max(0,parseFloat(norm(t.value))||0);if(t.dataset.card==='due')v=Math.min(31,Math.round(v));S.card[t.dataset.card]=v;saveCfg();renderCard(calc());return}
+  if(t.dataset.card!==undefined){if(!S.cfg){toast('استنى ثانية، لسه بيحمّل');return}let v=Math.max(0,parseFloat(norm(t.value))||0);if(t.dataset.card==='due')v=Math.min(31,Math.round(v));S.card[t.dataset.card]=v;if(t.dataset.card==='avail'){S.card.start=t.value.trim()?todayS():'';S.card.startTs=Date.now()}saveCfg();renderCard(calc());return}
   const row=t.closest('.mg');if(!row)return;
   if(!S.cfg){toast('استنى ثانية، لسه بيحمّل');return}
   const env=S.envs.find(x=>x.id===row.dataset.id);if(!env)return;
