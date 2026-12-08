@@ -182,7 +182,7 @@ main{background:var(--bg)}
   <h2>النسخة الأونلاين</h2>
   <div id="cloud" class="cl"><p class="sample">بيحمّل…</p></div>
   <h2>نسخة احتياطية يدوي</h2>
-  <p class="sample">إصدار الأبلكيشن: 25 · بياناتك محفوظة على الموبايل ده بس. خد نسخة كل فترة عشان لو غيّرت الموبايل أو مسحت المتصفح.</p>
+  <p class="sample">إصدار الأبلكيشن: 26 · بياناتك محفوظة على الموبايل ده بس. خد نسخة كل فترة عشان لو غيّرت الموبايل أو مسحت المتصفح.</p>
   <div class="row"><button class="sec" id="cpy">انسخ نسخة احتياطية</button><button class="sec" id="pst">رجّع من نسخة</button><button class="sec" id="exp">نزّلها كملف</button><label class="sec" style="display:inline-flex;align-items:center;cursor:pointer">رجّع من ملف<input type="file" id="imp" accept=".json,application/json" hidden></label></div>
   <div id="pstBox" hidden><textarea id="pstTxt" rows="4" style="width:100%;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);color:var(--ink);direction:ltr" placeholder="الصق النسخة هنا"></textarea><div class="row"><button class="pri" id="pstGo">رجّع البيانات</button></div></div>
 </section>
@@ -316,10 +316,17 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout
 addEventListener('load',()=>setTimeout(heal,300));
 /* ---------- storage ---------- */
 function localStore(key){
-  let d;try{d=JSON.parse(localStorage.getItem(key))||{}}catch(e){d={}}
+  let d,broken=false,warned=false;
+  try{d=JSON.parse(localStorage.getItem(key))||{}}catch(e){d={};broken=true;try{localStorage.setItem(key+'-broken-'+Date.now(),localStorage.getItem(key))}catch(e2){}}
   d.alloc=d.alloc||{};d.lists=d.lists||{};for(const n of ['expenses','income','cardpay'])d.lists[n]=d.lists[n]||[];
   const subs=new Set();
-  const save=()=>{try{localStorage.setItem(key,JSON.stringify(d))}catch(e){}subs.forEach(f=>f());try{window.__onLocalSave&&window.__onLocalSave()}catch(e){}};
+  const save=()=>{
+    if(broken){toast('البيانات اللي على الموبايل باظت. رجّعها من النسخة الأونلاين قبل ما تسجّل حاجة');subs.forEach(f=>f());return}
+    const raw=JSON.stringify(d);
+    try{localStorage.setItem(key,raw)}catch(e){toast('مساحة الموبايل للأبلكيشن اتملت، والتعديل ماتحفظش. كلّمني نظبطها');subs.forEach(f=>f());return}
+    if(!warned&&raw.length>1.6e6){warned=true;toast('بيانات الأبلكيشن كبرت وقرّبت من الحد المسموح على الآيفون. خلّي النسخة الأونلاين شغالة')}
+    subs.forEach(f=>f());try{window.__onLocalSave&&window.__onLocalSave()}catch(e){}
+  };
   const sub=f=>{subs.add(f);f();return()=>subs.delete(f)};
   return{
     watchConfig:cb=>sub(()=>cb(d.config||null)),
@@ -365,7 +372,7 @@ function connect(){
     render();
   });
   gUnsub.forEach(f=>{try{f&&f()}catch(e){}});
-  gUnsub=[store.watchAll('expenses',l=>{S.allExp=l;render()}),store.watchAll('income',l=>{S.allInc=l;render()}),store.watchAll('cardpay',l=>{S.allPay=l;render()})];
+  gUnsub=[store.watchAll('expenses',l=>{S.allExp=l;FV++;render()}),store.watchAll('income',l=>{S.allInc=l;FV++;render()}),store.watchAll('cardpay',l=>{S.allPay=l;FV++;render()})];
   watchMonth();
 }
 function watchMonth(){
@@ -394,10 +401,23 @@ function saveCfg(now){
 /* ---------- numbers ---------- */
 const nextM=m=>{const [y,mo]=m.split('-').map(Number),n=new Date(y,mo,1);return `${n.getFullYear()}-${pad(n.getMonth()+1)}`};
 const mOf=x=>String(x.month||String(x.date).slice(0,7));
-function flowOf(m){
-  const sum=l=>l.reduce((s,x)=>s+(+x.amount||0),0);
-  const inc=sum(S.allInc.filter(x=>mOf(x)===m)),cash=sum(S.allExp.filter(x=>mOf(x)===m&&(x.pay||'cash')==='cash')),pay=sum(S.allPay.filter(x=>mOf(x)===m));
-  return{inc,cash,pay,net:inc-cash-pay};
+let FV=0,FC=null;
+function flows(){
+  if(FC&&FC.v===FV)return FC.m;
+  const m={},g=k=>m[k]||(m[k]={inc:0,cash:0,pay:0});
+  for(const x of S.allInc)g(mOf(x)).inc+=+x.amount||0;
+  for(const x of S.allExp)if((x.pay||'cash')==='cash')g(mOf(x)).cash+=+x.amount||0;
+  for(const x of S.allPay)g(mOf(x)).pay+=+x.amount||0;
+  FC={v:FV,m};return m;
+}
+function flowOf(m){const f=flows()[m]||{inc:0,cash:0,pay:0};return{inc:f.inc,cash:f.cash,pay:f.pay,net:f.inc-f.cash-f.pay}}
+let CC=null;
+function cardSums(){
+  const k=FV+'|'+S.W.start+'|'+S.W.startTs;if(CC&&CC.k===k)return CC;
+  const cnt=x=>String(x.date)>=S.W.start&&(+x.ts||0)>S.W.startTs;let sp=0,pd=0;
+  for(const x of S.allExp)if(x.pay==='card'&&cnt(x))sp+=+x.amount||0;
+  for(const x of S.allPay)if(cnt(x))pd+=+x.amount||0;
+  CC={k,sp,pd};return CC;
 }
 function carryOf(m){
   if(!S.W.carryMonth||m<S.W.carryMonth)return null;
@@ -410,7 +430,7 @@ function calc(){
   const tm=todayS().slice(0,7);
   const carryT=carryOf(tm),cashNow=carryT===null?null:carryT+flowOf(tm).net;
   const cnt=x=>String(x.date)>=S.W.start&&(+x.ts||0)>S.W.startTs;
-  const cardNow=S.W.start?S.W.card-sum(S.allExp.filter(x=>x.pay==='card'&&cnt(x)))+sum(S.allPay.filter(cnt)):null;
+  const cs=S.W.start?cardSums():null,cardNow=cs?S.W.card-cs.sp+cs.pd:null;
   const by={};let spent=0,cashM=0,cardM=0;
   for(const x of S.exp){const a=+x.amount||0;by[x.env]=(by[x.env]||0)+a;spent+=a;if(x.pay==='card')cardM+=a;else if((x.pay||'cash')==='cash')cashM+=a}
   const dayExp=S.exp.filter(x=>x.date===S.day),daySp=sum(dayExp),dayCard=sum(dayExp.filter(x=>x.pay==='card'));
@@ -431,12 +451,14 @@ const dFmt=new Intl.DateTimeFormat('ar-EG-u-nu-latn',{weekday:'long',day:'numeri
 const dsFmt=new Intl.DateTimeFormat('ar-EG-u-nu-latn',{weekday:'short',day:'numeric',month:'short'});
 
 /* ---------- render ---------- */
-function render(){
-  const c=calc();
-  renderHero(c);renderHome(c);renderPlanTop(c);
-  const a=document.activeElement;
-  if(!(a&&a.closest&&a.closest('#plan-body')))renderPlan(c);
-  renderLog();fillDet();
+let rq=false;
+function render(){if(rq)return;rq=true;requestAnimationFrame(()=>{rq=false;renderNow()})}
+function renderNow(){
+  const c=calc(),v=document.body.dataset.v||'home';
+  renderHero(c);renderHome(c);
+  if(v==='plan'){renderPlanTop(c);const a=document.activeElement;if(!(a&&a.closest&&a.closest('#plan-body')))renderPlan(c)}
+  if(v==='log')renderLog();
+  fillDet();
 }
 const tw=new WeakMap(),rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function tween(el,to,html){
@@ -600,14 +622,14 @@ function renderLog(){
     const l=byM.get(m),sp=l.filter(x=>x.k==='expenses').reduce((s,x)=>s+(+x.amount||0),0),inc=l.filter(x=>x.k==='income').reduce((s,x)=>s+(+x.amount||0),0);
     const [y,mo]=m.split('-').map(Number);let h='',last='';
     const dt={};for(const x of l)if(x.k==='expenses')dt[x.date]=(dt[x.date]||0)+(+x.amount||0);
-    for(const x of l){
+    if(openM.has(m))for(const x of l){
       if(x.date!==last){last=x.date;const p=String(x.date).split('-').map(Number);h+=`<p class="dh"><span>${p.length===3?esc(dFmt.format(new Date(p[0],p[1]-1,p[2]))):esc(x.date)}</span><span class="num">${dt[x.date]?`صرفت ${fmt(dt[x.date])}`:''}</span></p>`}
       h+=itemRow(x);
     }
     return `<details class="mo" data-m="${esc(m)}"${openM.has(m)?' open':''}><summary><b>${y&&mo?esc(mFmt.format(new Date(y,mo-1,1))):esc(m)}${m===cm?'<em class="now">الشهر ده</em>':''}</b><span class="num">صرف ${fmt(sp)}${inc?` · دخل ${fmt(inc)}`:''}</span></summary>${h}</details>`;
   }).join('');
 }
-$('#logList').addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('.mo')){d.open?openM.add(d.dataset.m):openM.delete(d.dataset.m)}},true);
+$('#logList').addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('.mo')){const was=openM.has(d.dataset.m);d.open?openM.add(d.dataset.m):openM.delete(d.dataset.m);if(d.open&&!was)renderLog()}},true);
 
 /* ---------- sheet ---------- */
 let kind='exp',sel=null,splitOn=false,rows=[];
@@ -854,6 +876,7 @@ const VIEWS=['home','plan','log'];
 function route(){
   const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'home';
   VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v);document.body.dataset.v=v;
+  if(typeof renderNow==='function'&&v!=='home'){const c=calc();if(v==='plan'){renderPlanTop(c);renderPlan(c)}if(v==='log')renderLog()}
   $$('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
 }
 addEventListener('hashchange',()=>{route();$('#scr').scrollTop=0});
@@ -885,12 +908,18 @@ async function sbInit(){
   return sb;
 }
 const b64=u=>{let s='';const a=new Uint8Array(u);for(let i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);return btoa(s)},ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-async function keyFrom(pass,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:200000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
-async function encTxt(txt,pass){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},await keyFrom(pass,salt),new TextEncoder().encode(txt));return JSON.stringify({v:1,s:b64(salt),i:b64(iv),c:b64(ct)})}
-async function decTxt(blob,pass){const o=JSON.parse(blob);const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(o.i)},await keyFrom(pass,ub64(o.s)),ub64(o.c));return new TextDecoder().decode(pt)}
+const ITER=600000,KC=new Map();
+async function keyFrom(pass,salt,it){const id=pass+'|'+b64(salt)+'|'+it;if(KC.has(id))return KC.get(id);const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:it,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);KC.set(id,key);return key}
+const canGz=typeof CompressionStream==='function'&&typeof DecompressionStream==='function';
+const gz=async u=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
+const gunz=async u=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+function mySalt(){let s=lsg('flousy-salt');if(!s){s=b64(crypto.getRandomValues(new Uint8Array(16)));lss('flousy-salt',s)}return ub64(s)}
+async function encTxt(txt,pass){const salt=mySalt(),iv=crypto.getRandomValues(new Uint8Array(12));let pt=new TextEncoder().encode(txt),z=0;if(canGz){pt=await gz(pt);z=1}const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},await keyFrom(pass,salt,ITER),pt);return JSON.stringify({v:2,it:ITER,z,s:b64(salt),i:b64(iv),c:b64(ct)})}
+async function decTxt(blob,pass){const o=JSON.parse(blob);let pt=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(o.i)},await keyFrom(pass,ub64(o.s),o.it||200000),ub64(o.c)));if(o.z)pt=await gunz(pt);return new TextDecoder().decode(pt)}
 async function remoteRow(){const {data,error}=await sb.from('vaults').select('data,updated_at').eq('user_id',sbUser.id).maybeSingle();if(error)throw error;return data}
+if(lsg('flousy-sync-at')&&!lsg('flousy-linked'))lss('flousy-linked','1');
 async function upload(manual){
-  if(!sb||!sbUser||!lsg('flousy-pass'))return;
+  if(!sb||!sbUser||!lsg('flousy-pass')||!lsg('flousy-linked'))return;
   try{
     const data=await encTxt(lsg('flousy-v1')||'{}',lsg('flousy-pass'));
     const {error}=await sb.from('vaults').upsert({user_id:sbUser.id,data,updated_at:new Date().toISOString()});if(error)throw error;
@@ -910,6 +939,8 @@ function drawCloud(){
   if(!lsg('flousy-pass')){el.innerHTML=`<p class="sample">داخل بـ <b>${cEsc(sbUser.email)}</b>. اختار <b>باسورد تشفير</b>، ويستحسن يبقى غير باسورد الحساب. ده اللي بيقفل بياناتك قبل ما تطلع من الموبايل. <b>لو نسيته، النسخة الأونلاين متتفتحش.</b> لو عندك نسخة قبل كده، اكتب نفس الباسورد.</p>
     <input class="fin cin" id="clKey" type="password" autocomplete="new-password" placeholder="باسورد التشفير" style="direction:ltr">
     <div class="row"><button class="pri" data-cl="key">احفظ وابدأ</button><button class="sec" data-cl="out">اخرج</button></div>`;return}
+  if(!lsg('flousy-linked')){el.innerHTML=`<p class="sample">داخل بـ <b>${cEsc(sbUser.email)}</b>. فيه نسخة أونلاين متشالة قبل كده، والموبايل ده لسه مش مربوط بيها، فمش هيرفع حاجة لوحده عشان ميمسحهاش.</p>
+    <div class="row"><button class="pri" data-cl="get">رجّع من الأونلاين</button><button class="sec" data-cl="replace">استبدلها بنسخة الموبايل ده</button><button class="sec" data-cl="out">اخرج</button></div>`;return}
   const at=+lsg('flousy-sync-at');
   el.innerHTML=`<p class="sample">داخل بـ <b>${cEsc(sbUser.email)}</b> · النسخة بتترفع لوحدها مع كل تعديل.<br>${sbErr?`<span style="color:var(--bad)">آخر محاولة مانجحتش: ${cEsc(sbErr)}</span>`:at?'آخر نسخة: '+cEsc(tFmt.format(new Date(at))):'لسه مااترفعش حاجة'}</p>
     <div class="row"><button class="pri" data-cl="now">ارفع دلوقتي</button><button class="sec" data-cl="get">رجّع من الأونلاين</button><button class="sec" data-cl="out">اخرج</button></div>`;
@@ -932,19 +963,23 @@ $('#cloud').addEventListener('click',async e=>{
       const pass=$('#clKey').value;if(pass.length<6){toast('باسورد التشفير لازم 6 حروف على الأقل');return}
       b.disabled=true;const row=await remoteRow();
       if(row){try{await decTxt(row.data,pass)}catch(err){b.disabled=false;toast('فيه نسخة أونلاين بباسورد تشفير تاني. اكتب نفس الباسورد القديم');return}}
-      lss('flousy-pass',pass);drawCloud();
-      if(row){toast('اتظبط. لو عايز ترجّع النسخة الأونلاين دوس "رجّع من الأونلاين"')}else await upload(true);
+      lss('flousy-pass',pass);
+      if(row){drawCloud();toast('فيه نسخة أونلاين قبل كده. اختار: ترجّعها، ولا تستبدلها بنسخة الموبايل ده')}else{lss('flousy-linked','1');drawCloud();await upload(true)}
       return;
     }
     if(k==='now'){await upload(true);return}
+    if(k==='replace'){
+      if(!b.dataset.sure){b.dataset.sure='1';b.textContent='متأكد؟ النسخة الأونلاين هتتمسح';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='استبدلها بنسخة الموبايل ده'}},4000);return}
+      lss('flousy-linked','1');await upload(true);return;
+    }
     if(k==='get'){
       if(!b.dataset.sure){b.dataset.sure='1';b.textContent='متأكد؟ هتحل محل اللي على الموبايل';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='رجّع من الأونلاين'}},4000);return}
       const row=await remoteRow();if(!row){toast('مفيش نسخة أونلاين لسه');return}
       let raw;try{raw=await decTxt(row.data,lsg('flousy-pass'))}catch(err){toast('باسورد التشفير مش مطابق للنسخة دي');return}
       const d=JSON.parse(raw);if(!d||!d.lists)throw new Error('bad');
-      lss('flousy-v1',raw);toast('رجعت البيانات من الأونلاين');setTimeout(()=>location.reload(),800);return;
+      lss('flousy-v1',raw);lss('flousy-linked','1');toast('رجعت البيانات من الأونلاين');setTimeout(()=>location.reload(),800);return;
     }
-    if(k==='out'){clearTimeout(syncT);await sb.auth.signOut();lss('flousy-pass',null);lss('flousy-sync-at',null);sbUser=null;drawCloud();toast('خرجت. بياناتك لسه على الموبايل');return}
+    if(k==='out'){clearTimeout(syncT);await sb.auth.signOut();lss('flousy-pass',null);lss('flousy-sync-at',null);lss('flousy-linked',null);sbUser=null;drawCloud();toast('خرجت. بياناتك لسه على الموبايل');return}
   }catch(err){b.disabled=false;toast('حصلت مشكلة: '+((err&&err.message)||'جرّب تاني'))}
 });
 drawCloud();
