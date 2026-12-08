@@ -922,7 +922,7 @@ $('#cloud').addEventListener('click',async e=>{
       const email=$('#clEmail').value.trim(),password=$('#clPass').value;
       if(!email||password.length<6){toast('اكتب الإيميل وباسورد 6 حروف على الأقل');return}
       b.disabled=true;
-      const r=k==='in'?await sb.auth.signInWithPassword({email,password}):await sb.auth.signUp({email,password});
+      const r=k==='in'?await sb.auth.signInWithPassword({email,password}):await sb.auth.signUp({email,password,options:{emailRedirectTo:'https://3alolow.github.io/flousy/'}});
       b.disabled=false;
       if(r.error){toast(r.error.message.includes('Invalid login')?'الإيميل أو الباسورد غلط':r.error.message.includes('not confirmed')?'افتح إيميل التأكيد الأول ودوس على اللينك':r.error.message);return}
       if(k==='up'&&!r.data.session){toast('بعتنالك إيميل تأكيد. افتحه ودوس على اللينك، وبعدين ارجع هنا ودوس "ادخل"');return}
