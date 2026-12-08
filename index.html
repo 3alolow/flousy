@@ -179,8 +179,10 @@ main{background:var(--bg)}
   <div class="pt" id="planTop"></div>
   <div class="row"><button class="sec" id="copyPrev">انسخ تقسيمة الشهر اللي فات</button></div>
   <div id="plan-body"></div>
-  <h2>نسخة احتياطية</h2>
-  <p class="sample">إصدار الأبلكيشن: 24 · بياناتك محفوظة على الموبايل ده بس. خد نسخة كل فترة عشان لو غيّرت الموبايل أو مسحت المتصفح.</p>
+  <h2>النسخة الأونلاين</h2>
+  <div id="cloud" class="cl"><p class="sample">بيحمّل…</p></div>
+  <h2>نسخة احتياطية يدوي</h2>
+  <p class="sample">إصدار الأبلكيشن: 25 · بياناتك محفوظة على الموبايل ده بس. خد نسخة كل فترة عشان لو غيّرت الموبايل أو مسحت المتصفح.</p>
   <div class="row"><button class="sec" id="cpy">انسخ نسخة احتياطية</button><button class="sec" id="pst">رجّع من نسخة</button><button class="sec" id="exp">نزّلها كملف</button><label class="sec" style="display:inline-flex;align-items:center;cursor:pointer">رجّع من ملف<input type="file" id="imp" accept=".json,application/json" hidden></label></div>
   <div id="pstBox" hidden><textarea id="pstTxt" rows="4" style="width:100%;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);color:var(--ink);direction:ltr" placeholder="الصق النسخة هنا"></textarea><div class="row"><button class="pri" id="pstGo">رجّع البيانات</button></div></div>
 </section>
@@ -317,7 +319,7 @@ function localStore(key){
   let d;try{d=JSON.parse(localStorage.getItem(key))||{}}catch(e){d={}}
   d.alloc=d.alloc||{};d.lists=d.lists||{};for(const n of ['expenses','income','cardpay'])d.lists[n]=d.lists[n]||[];
   const subs=new Set();
-  const save=()=>{try{localStorage.setItem(key,JSON.stringify(d))}catch(e){}subs.forEach(f=>f())};
+  const save=()=>{try{localStorage.setItem(key,JSON.stringify(d))}catch(e){}subs.forEach(f=>f());try{window.__onLocalSave&&window.__onLocalSave()}catch(e){}};
   const sub=f=>{subs.add(f);f();return()=>subs.delete(f)};
   return{
     watchConfig:cb=>sub(()=>cb(d.config||null)),
@@ -869,6 +871,84 @@ $('#imp').onchange=async e=>{
   const f=e.target.files[0];if(!f)return;
   try{const d=JSON.parse(await f.text());if(!d||typeof d!=='object'||!d.lists)throw 0;localStorage.setItem('flousy-v1',JSON.stringify(d));toast('رجعت البيانات');setTimeout(()=>location.reload(),700)}catch(err){toast('الملف ده مش نسخة من فلوسي')}
 };
+
+/* ---------- cloud backup: Supabase, encrypted on the phone ---------- */
+const SB_URL='https://gktgwjsisxnzhxocfkfr.supabase.co',SB_KEY='sb_publishable_fu_dWBJEezwijVYtgLzhww_GIRz07wn';
+let sb=null,sbUser=null,syncT=null,sbErr='';
+const lsg=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}},lss=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
+const loadSB=()=>new Promise((res,rej)=>{if(window.supabase&&window.supabase.createClient)return res();const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';sc.onload=res;sc.onerror=()=>rej(new Error('net'));document.head.appendChild(sc)});
+async function sbInit(){
+  if(sb)return sb;await loadSB();
+  sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'flousy-auth',detectSessionInUrl:false}});
+  const r=await sb.auth.getSession();sbUser=r.data&&r.data.session?r.data.session.user:null;
+  sb.auth.onAuthStateChange((_e,ses)=>{sbUser=ses?ses.user:null;drawCloud()});
+  return sb;
+}
+const b64=u=>{let s='';const a=new Uint8Array(u);for(let i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);return btoa(s)},ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function keyFrom(pass,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:200000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function encTxt(txt,pass){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},await keyFrom(pass,salt),new TextEncoder().encode(txt));return JSON.stringify({v:1,s:b64(salt),i:b64(iv),c:b64(ct)})}
+async function decTxt(blob,pass){const o=JSON.parse(blob);const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(o.i)},await keyFrom(pass,ub64(o.s)),ub64(o.c));return new TextDecoder().decode(pt)}
+async function remoteRow(){const {data,error}=await sb.from('vaults').select('data,updated_at').eq('user_id',sbUser.id).maybeSingle();if(error)throw error;return data}
+async function upload(manual){
+  if(!sb||!sbUser||!lsg('flousy-pass'))return;
+  try{
+    const data=await encTxt(lsg('flousy-v1')||'{}',lsg('flousy-pass'));
+    const {error}=await sb.from('vaults').upsert({user_id:sbUser.id,data,updated_at:new Date().toISOString()});if(error)throw error;
+    lss('flousy-sync-at',String(Date.now()));sbErr='';drawCloud();if(manual)toast('اترفعت نسخة أونلاين');
+  }catch(e){sbErr=(e&&e.message)||'مشكلة في الاتصال';drawCloud();if(manual)toast('ماترفعتش: '+sbErr)}
+}
+window.__onLocalSave=()=>{clearTimeout(syncT);syncT=setTimeout(()=>{syncT=null;upload(false)},6000)};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&syncT){clearTimeout(syncT);syncT=null;upload(false)}});
+const cEsc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function drawCloud(){
+  const el=$('#cloud');if(!el)return;
+  if(!sb){el.innerHTML=`<p class="sample">${sbErr?'ماقدرتش أوصل للنسخة الأونلاين، اتأكد إن النت شغال.':'بيحمّل…'}</p>${sbErr?'<button class="sec" data-cl="retry">جرّب تاني</button>':''}`;return}
+  if(!sbUser){el.innerHTML=`<p class="sample">نسخة متشفّرة من بياناتك بتترفع أونلاين لوحدها مع كل تعديل، فلو الموبايل ضاع أو اتمسح ترجّعها.</p>
+    <input class="fin cin" id="clEmail" type="email" autocomplete="email" placeholder="الإيميل" style="direction:ltr">
+    <input class="fin cin" id="clPass" type="password" autocomplete="current-password" placeholder="الباسورد" style="direction:ltr">
+    <div class="row"><button class="pri" data-cl="in">ادخل</button><button class="sec" data-cl="up">اعمل حساب</button></div>`;return}
+  if(!lsg('flousy-pass')){el.innerHTML=`<p class="sample">داخل بـ <b>${cEsc(sbUser.email)}</b>. اختار <b>باسورد تشفير</b>، ويستحسن يبقى غير باسورد الحساب. ده اللي بيقفل بياناتك قبل ما تطلع من الموبايل. <b>لو نسيته، النسخة الأونلاين متتفتحش.</b> لو عندك نسخة قبل كده، اكتب نفس الباسورد.</p>
+    <input class="fin cin" id="clKey" type="password" autocomplete="new-password" placeholder="باسورد التشفير" style="direction:ltr">
+    <div class="row"><button class="pri" data-cl="key">احفظ وابدأ</button><button class="sec" data-cl="out">اخرج</button></div>`;return}
+  const at=+lsg('flousy-sync-at');
+  el.innerHTML=`<p class="sample">داخل بـ <b>${cEsc(sbUser.email)}</b> · النسخة بتترفع لوحدها مع كل تعديل.<br>${sbErr?`<span style="color:var(--bad)">آخر محاولة مانجحتش: ${cEsc(sbErr)}</span>`:at?'آخر نسخة: '+cEsc(tFmt.format(new Date(at))):'لسه مااترفعش حاجة'}</p>
+    <div class="row"><button class="pri" data-cl="now">ارفع دلوقتي</button><button class="sec" data-cl="get">رجّع من الأونلاين</button><button class="sec" data-cl="out">اخرج</button></div>`;
+}
+$('#cloud').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-cl]');if(!b)return;const k=b.dataset.cl;
+  try{
+    if(k==='retry'){sbErr='';drawCloud();await sbInit();drawCloud();return}
+    if(k==='in'||k==='up'){
+      const email=$('#clEmail').value.trim(),password=$('#clPass').value;
+      if(!email||password.length<6){toast('اكتب الإيميل وباسورد 6 حروف على الأقل');return}
+      b.disabled=true;
+      const r=k==='in'?await sb.auth.signInWithPassword({email,password}):await sb.auth.signUp({email,password});
+      b.disabled=false;
+      if(r.error){toast(r.error.message.includes('Invalid login')?'الإيميل أو الباسورد غلط':r.error.message.includes('not confirmed')?'افتح إيميل التأكيد الأول ودوس على اللينك':r.error.message);return}
+      if(k==='up'&&!r.data.session){toast('بعتنالك إيميل تأكيد. افتحه ودوس على اللينك، وبعدين ارجع هنا ودوس "ادخل"');return}
+      sbUser=r.data.user;drawCloud();return;
+    }
+    if(k==='key'){
+      const pass=$('#clKey').value;if(pass.length<6){toast('باسورد التشفير لازم 6 حروف على الأقل');return}
+      b.disabled=true;const row=await remoteRow();
+      if(row){try{await decTxt(row.data,pass)}catch(err){b.disabled=false;toast('فيه نسخة أونلاين بباسورد تشفير تاني. اكتب نفس الباسورد القديم');return}}
+      lss('flousy-pass',pass);drawCloud();
+      if(row){toast('اتظبط. لو عايز ترجّع النسخة الأونلاين دوس "رجّع من الأونلاين"')}else await upload(true);
+      return;
+    }
+    if(k==='now'){await upload(true);return}
+    if(k==='get'){
+      if(!b.dataset.sure){b.dataset.sure='1';b.textContent='متأكد؟ هتحل محل اللي على الموبايل';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='رجّع من الأونلاين'}},4000);return}
+      const row=await remoteRow();if(!row){toast('مفيش نسخة أونلاين لسه');return}
+      let raw;try{raw=await decTxt(row.data,lsg('flousy-pass'))}catch(err){toast('باسورد التشفير مش مطابق للنسخة دي');return}
+      const d=JSON.parse(raw);if(!d||!d.lists)throw new Error('bad');
+      lss('flousy-v1',raw);toast('رجعت البيانات من الأونلاين');setTimeout(()=>location.reload(),800);return;
+    }
+    if(k==='out'){clearTimeout(syncT);await sb.auth.signOut();lss('flousy-pass',null);lss('flousy-sync-at',null);sbUser=null;drawCloud();toast('خرجت. بياناتك لسه على الموبايل');return}
+  }catch(err){b.disabled=false;toast('حصلت مشكلة: '+((err&&err.message)||'جرّب تاني'))}
+});
+drawCloud();
+sbInit().then(()=>{drawCloud();if(sbUser&&lsg('flousy-pass')&&!lsg('flousy-sync-at'))upload(false)}).catch(()=>{sbErr='net';drawCloud()});
 if('serviceWorker' in navigator){
   let reloaded=false;const hadCtl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadCtl&&!reloaded){reloaded=true;location.reload()}});
