@@ -25,7 +25,9 @@
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 button,a,input,select{touch-action:manipulation}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Readex Pro",Tahoma,sans-serif;overflow-x:clip;padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+html,body{height:100%;overflow:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Readex Pro",Tahoma,sans-serif}
+#scr{position:fixed;inset:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 body.lock{overflow:hidden}
 button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -63,6 +65,7 @@ button{transition:transform .14s ease,background-color .2s,color .2s,border-colo
 .top{flex-wrap:wrap}
 .mode{margin:12px 0 0;padding:10px 14px;border-radius:12px;background:light-dark(#fff4dc,#3a2e14);color:light-dark(#6b4a00,#ffd48a);font-size:14px}
 </style>
+<div id="scr">
 <header class="hero">
   <div class="wrap">
     <div class="top">
@@ -171,10 +174,11 @@ button{transition:transform .14s ease,background-color .2s,color .2s,border-colo
   <div id="logList"></div>
 </section>
 </main>
+</div>
 
 <style>
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;background:light-dark(#f3f6f4,#151e1c);border-top:1px solid var(--line);box-shadow:0 -6px 18px rgb(0 0 0/.08);padding:4px max(2vw,6px) max(4px,calc(env(safe-area-inset-bottom) - 12px));transform:translateZ(0)}
-html,body{overscroll-behavior:none}body{min-height:100dvh}
+html,body{overscroll-behavior:none}
 .nav a,.nav .nb{display:flex;align-items:center;justify-content:center;min-height:44px;color:var(--mute);text-decoration:none;font-size:14px;border-radius:12px;border:0;background:none;padding:0}
 .nav a.on{color:var(--main);font-weight:600;background:var(--card)}
 #fab{justify-self:center;display:flex;align-items:center;justify-content:center;padding:0;line-height:1;width:58px;height:58px;margin-top:-24px;border-radius:50%;border:4px solid var(--bg);background:var(--acc);color:#1d1400;font-weight:700;font-size:15px;box-shadow:0 6px 18px rgb(0 0 0/.18)}
@@ -187,6 +191,7 @@ html,body{overscroll-behavior:none}body{min-height:100dvh}
 .dsec{margin:14px 0 2px;font-size:13px;color:var(--mute);font-weight:600}
 .cb{display:grid;grid-template-columns:8.5em minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;font-size:14px}.cb .bar{margin:0;height:8px}.cb .bar i{background:var(--main)}
 .empty2{color:var(--mute);font-size:14px;padding:8px 0;margin:0}
+.meq{background:var(--card);border-radius:14px;padding:6px 14px}.eqr{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:15px}.eqr.tot{border-bottom:0;border-top:2px solid var(--ink);font-weight:700;font-size:17px;margin-top:2px}
 @keyframes up{from{transform:scale(.97);opacity:0}}
 .sheet h2{margin:0;font-size:16px}
 .amtw{display:grid;grid-template-columns:minmax(0,1fr) 56px;gap:6px}
@@ -258,7 +263,7 @@ let store=null,real=null,unsub=[],gUnsub=[],cfgUnsub=null,dirtyAlloc=false,dirty
 let payWay=(()=>{try{return localStorage.getItem('flousy-pay')||'cash'}catch(e){return'cash'}})();
 const grp=e=>e.g==='fix'?'fix':'var';
 const envName=id=>(S.envs.find(e=>e.id===id)||{}).name||'بند اتمسح';
-const setupDone=()=>!!S.W.start;
+const setupDone=()=>!!S.W.carryMonth;
 
 /* ---------- storage ---------- */
 function localStore(key){
@@ -304,7 +309,7 @@ function connect(){
     S.cfg=true;
     S.envs=c&&Array.isArray(c.envs)&&c.envs.length?c.envs.map(e=>({id:String(e.id),name:String(e.name||''),g:e.g==='fix'?'fix':'var'})):DEF.map(e=>({...e}));
     const w=(c&&c.wallet)||{};
-    S.W={cash:+w.cash||0,card:+w.card||0,limit:+w.limit||0,due:+w.due||0,start:typeof w.start==='string'?w.start:'',startTs:+w.startTs||0};
+    S.W={carry:+w.carry||0,carryMonth:typeof w.carryMonth==='string'?w.carryMonth:'',card:+w.card||0,limit:+w.limit||0,due:+w.due||0,start:typeof w.start==='string'?w.start:'',startTs:+w.startTs||0};
     if(!c||!c.wallet){const k=c&&c.card;if(k){S.W.limit=+k.limit||0;S.W.due=+k.due||0;S.prefillCard=k.start?String(k.avail||''):''}}
     render();
   });
@@ -336,21 +341,33 @@ function saveCfg(now){
 }
 
 /* ---------- numbers ---------- */
+const nextM=m=>{const [y,mo]=m.split('-').map(Number),n=new Date(y,mo,1);return `${n.getFullYear()}-${pad(n.getMonth()+1)}`};
+const mOf=x=>String(x.month||String(x.date).slice(0,7));
+function flowOf(m){
+  const sum=l=>l.reduce((s,x)=>s+(+x.amount||0),0);
+  const inc=sum(S.allInc.filter(x=>mOf(x)===m)),cash=sum(S.allExp.filter(x=>mOf(x)===m&&(x.pay||'cash')==='cash')),pay=sum(S.allPay.filter(x=>mOf(x)===m));
+  return{inc,cash,pay,net:inc-cash-pay};
+}
+function carryOf(m){
+  if(!S.W.carryMonth||m<S.W.carryMonth)return null;
+  let c=S.W.carry,cur=S.W.carryMonth,g=0;
+  while(cur<m&&g++<240){c+=flowOf(cur).net;cur=nextM(cur)}
+  return c;
+}
 function calc(){
   const sum=l=>l.reduce((s,x)=>s+(+x.amount||0),0);
+  const tm=todayS().slice(0,7);
+  const carryT=carryOf(tm),cashNow=carryT===null?null:carryT+flowOf(tm).net;
   const cnt=x=>String(x.date)>=S.W.start&&(+x.ts||0)>S.W.startTs;
-  let cashNow=null,cardNow=null;
-  if(setupDone()){
-    cashNow=S.W.cash+sum(S.allInc.filter(cnt))-sum(S.allExp.filter(x=>(x.pay||'cash')==='cash'&&cnt(x)))-sum(S.allPay.filter(cnt));
-    cardNow=S.W.card-sum(S.allExp.filter(x=>x.pay==='card'&&cnt(x)))+sum(S.allPay.filter(cnt));
-  }
+  const cardNow=S.W.start?S.W.card-sum(S.allExp.filter(x=>x.pay==='card'&&cnt(x)))+sum(S.allPay.filter(cnt)):null;
   const by={};let spent=0,cashM=0,cardM=0;
   for(const x of S.exp){const a=+x.amount||0;by[x.env]=(by[x.env]||0)+a;spent+=a;if(x.pay==='card')cardM+=a;else if((x.pay||'cash')==='cash')cashM+=a}
   const dayExp=S.exp.filter(x=>x.date===S.day),daySp=sum(dayExp),dayCard=sum(dayExp.filter(x=>x.pay==='card'));
   const inc=sum(S.inc),payM=sum(S.pay),al=S.envs.reduce((s,e)=>s+(+S.alloc[e.id]||0),0)+(+S.alloc.cardpay||0);
+  const carry=carryOf(S.month),pool=(carry||0)+inc;
   const [y,mo]=S.month.split('-').map(Number),t=todayS(),cur=t.slice(0,7)===S.month;
   const owe=S.W.limit&&cardNow!==null?S.W.limit-cardNow:null;
-  return{incLeft:inc-cashM-payM,daySp,dayCard,cashNow,cardNow,owe,by,spent,cashM,cardM,inc,payM,al,y,mo,cur,day:+t.slice(8)};
+  return{carry,pool,left:pool-cashM-payM,daySp,dayCard,cashNow,cardNow,owe,by,spent,cashM,cardM,inc,payM,al,y,mo,cur,day:+t.slice(8)};
 }
 const mFmt=new Intl.DateTimeFormat('ar-EG-u-nu-latn',{month:'long',year:'numeric'});
 const dFmt=new Intl.DateTimeFormat('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'long'});
@@ -396,12 +413,15 @@ function fillDet(){
     <p class="dsec">مصاريف الكريديت في ${esc(mName)}</p>${l.length?rowsOf(l,'expenses'):'<p class="empty2">مفيش.</p>'}
     ${S.pay.length?`<p class="dsec">التسديدات</p>${rowsOf(S.pay,'cardpay')}`:''}`;
   }else{
-    T.textContent='الفلوس اللي معايا';
+    T.textContent='معايا كام وليه';
     const l=S.exp.filter(x=>(x.pay||'cash')==='cash');
-    B.innerHTML=`<div class="ds"><div><span>معايا دلوقتي</span><b class="num">${c.cashNow===null?'—':sfmt(c.cashNow)}</b></div><div><span>دخل الشهر ده</span><b class="num">${fmt(c.inc)}</b></div><div><span>فاضل من الدخل</span><b class="num">${sfmt(c.incLeft)}</b></div><div><span>صرفت كاش</span><b class="num">${fmt(c.cashM)}</b></div>${c.payM?`<div><span>سدّدت للكريديت</span><b class="num">${fmt(c.payM)}</b></div>`:''}</div>
+    const eq=(lab,v,sg)=>`<div class="eqr"><span>${lab}</span><b class="num">${sg}${fmt(v)}</b></div>`;
+    B.innerHTML=`<div class="meq">${c.carry!==null?eq('فضل من الشهر اللي فات',c.carry,''):''}${eq('دخل الشهر',c.inc,'+ ')}${eq('مصاريف كاش',c.cashM,'− ')}${eq('سداد الكريديت',c.payM,'− ')}<div class="eqr tot"><span>${c.cur?'معايا دلوقتي':'فضل آخر الشهر'}</span><b class="num">${sfmt(c.left)}</b></div></div>
+    <p class="sample">مصاريف الكريديت مش بتتخصم من هنا. بتتخصم من المتاح في الكريديت، ولما تسدّد، التسديد هو اللي بيتخصم من هنا.</p>
     <div class="row"><button class="pri" data-go="inc">+ دخل فلوس</button></div>
-    <p class="dsec">الدخل في ${esc(mName)}</p>${S.inc.length?rowsOf(S.inc,'income'):'<p class="empty2">لسه مفيش دخل متسجل الشهر ده.</p>'}
-    <p class="dsec">المصاريف الكاش</p>${l.length?rowsOf(l,'expenses'):'<p class="empty2">مفيش.</p>'}`;
+    <p class="dsec">الدخل</p>${S.inc.length?rowsOf(S.inc,'income'):'<p class="empty2">لسه مفيش دخل متسجل الشهر ده.</p>'}
+    <p class="dsec">المصاريف الكاش</p>${l.length?rowsOf(l,'expenses'):'<p class="empty2">مفيش.</p>'}
+    ${S.pay.length?`<p class="dsec">تسديدات الكريديت</p>${rowsOf(S.pay,'cardpay')}`:''}`;
   }
 }
 function openDet(k){detKind=k;fillDet();$('#det').hidden=false;$('#back').hidden=false;$('#detB').scrollTop=0;$('#det').scrollTop=0}
@@ -412,21 +432,22 @@ function renderHero(c){
   $('#kDayL').textContent=isT?'صرفت النهارده':'صرفت اليوم ده';
   tween($('#kDay'),c.daySp,v=>fmt(v));tween($('#kMon'),c.spent,v=>fmt(v));
   const wc=$('#wCash'),wk=$('#wCard');
-  if(c.cashNow===null){wc.textContent='—';wk.textContent='—';$('#wCashS').textContent='اكتب رصيدك في "ابدأ من هنا" تحت';$('#wCardS').textContent='';return}
-  wc.classList.toggle('neg',c.cashNow<0);
-  tween(wc,c.cashNow,v=>`${sfmt(v)}<small>ج</small>`);tween(wk,c.cardNow,v=>sfmt(v));
-  $('#wCashS').textContent=c.inc?`من دخل الشهر (${fmt(c.inc)}) فاضل ${sfmt(c.incLeft)} ج`:'';
   let due='';if(S.W.due&&c.cur){const l=S.W.due-c.day;due=l>0?` · السداد بعد ${l} يوم`:l===0?' · النهارده آخر يوم':''}
-  $('#wCardS').textContent=(c.owe!==null?`عليك ${fmt(Math.max(0,c.owe))}`:'')+due;
+  if(c.cardNow===null){wk.textContent='—';$('#wCardS').textContent='اكتب المتاح من التقسيمة'}else{tween(wk,c.cardNow,v=>sfmt(v));$('#wCardS').textContent=(c.owe!==null?`عليك ${fmt(Math.max(0,c.owe))}`:'')+due}
+  if(c.cashNow===null){wc.textContent='—';$('#wCashS').textContent='كمّل الخطوة اللي تحت الأول';return}
+  wc.classList.toggle('neg',c.cashNow<0);
+  tween(wc,c.cashNow,v=>`${sfmt(v)}<small>ج</small>`);
+  $('#wCashS').textContent=c.cur?`فلوس الشهر ${fmt(c.pool)} − صرفت كاش ${fmt(c.cashM)} − سدّدت كريديت ${fmt(c.payM)}`:'';
+
 }
 function renderHome(c){
   const su=$('#setup');
   if(!setupDone()&&S.cfg){
-    if(!su.firstChild)su.innerHTML=`<section class="setup"><h2>ابدأ من هنا</h2><p>اكتب الفلوس اللي معاك فعلًا النهارده. من اللحظة دي كل دخل أو مصروف هيتحسب منها أول بأول، ومش محتاج تسجّل اللي فات.</p>
-    <label>معايا كام دلوقتي؟ (الكاش + اللي في الحساب)<input class="fin" id="sCash" inputmode="decimal" placeholder=""></label>
-    <label>المتاح في الكريديت كارد كام؟<input class="fin" id="sCard" inputmode="decimal" placeholder="" value="${esc(S.prefillCard)}"></label>
-    <label>حد الكريديت (اختياري)<input class="fin" id="sLim" inputmode="decimal" placeholder="" value="${S.W.limit||''}"></label>
-    <button class="pri" id="sSave">ابدأ</button></section>`;
+    if(!su.firstChild)su.innerHTML=`<section class="setup"><h2>خلّينا نظبط الحساب</h2><p>الحساب كله بيمشي من فلوس الشهر: اللي فضل معاك من الشهر اللي فات + دخل الشهر ده. وكل مصروف كاش وكل تسديد كريديت بيتخصم منهم.</p>
+    <label>كان معاك كام قبل قبض الشهر ده؟ (اللي فضل من الشهر اللي فات)<input class="fin" id="sCarry" inputmode="decimal" placeholder=""></label>
+    ${S.W.start?'':`<label>المتاح في الكريديت دلوقتي؟<input class="fin" id="sCard" inputmode="decimal" placeholder="" value="${esc(S.prefillCard)}"></label><label>حد الكريديت (اختياري)<input class="fin" id="sLim" inputmode="decimal" placeholder="" value="${S.W.limit||''}"></label>`}
+    <button class="pri" id="sSave">تمام</button>
+    <p class="sample">بعدها سجّل قبض الشهر ده من "+ دخل فلوس"، وسجّل اللي صرفته واللي سدّدته من أول الشهر بتواريخه. اللي سجّلته قبل كده هيتحسب لوحده.</p></section>`;
   }else su.innerHTML='';
   $('#planNote').innerHTML=!c.al&&S.al?`<div class="note">لسه ماقسّمتش فلوس الشهر. <a href="#plan">قسّمها</a> عشان تعرف فاضل كام في كل بند.</div>`:'';
   $('#cats').innerHTML=GROUPS.map(([g,label])=>{
@@ -439,7 +460,7 @@ function renderHome(c){
   }).join('');
 }
 function renderPlanTop(c){
-  $('#planTop').innerHTML=`<div><span>دخل الشهر</span><b class="num">${fmt(c.inc)}</b></div><div><span>مجموع التقسيمة</span><b class="num">${fmt(c.al)}</b></div><div><span>${c.inc-c.al<0?'زيادة عن الدخل':'لسه مش متقسّم'}</span><b class="num">${fmt(Math.abs(c.inc-c.al))}</b></div>`;
+  $('#planTop').innerHTML=`<div><span>فلوس الشهر${c.carry?` (منها ${fmt(c.carry)} من اللي فات)`:''}</span><b class="num">${fmt(c.pool)}</b></div><div><span>مجموع التقسيمة</span><b class="num">${fmt(c.al)}</b></div><div><span>${c.pool-c.al<0?'زيادة عن فلوس الشهر':'لسه مش متقسّم'}</span><b class="num">${fmt(Math.abs(c.pool-c.al))}</b></div>`;
 }
 function renderPlan(c){
   const dis=S.al?'':' disabled';
@@ -452,7 +473,7 @@ function renderPlan(c){
   <div class="row"><button class="sec" id="addEnv">+ بند جديد</button></div></details>
   <details class="mgr" data-k="wal"${opened.wal?' open':''}><summary>عدّل الأرصدة والكريديت</summary>
   <p class="sample">لو الرقم في الأبلكيشن بقى مختلف عن الحقيقة، اكتب الرقم الصح هنا وهيتظبط.</p>
-  <label class="pr"><span>معايا كام دلوقتي</span><input data-w="cash" inputmode="decimal" value="${c.cashNow===null?'':Math.round(c.cashNow)}" placeholder=""></label>
+  <label class="pr"><span>معايا كام دلوقتي<small>لو الرقم مش مظبوط اكتب الصح</small></span><input data-w="cash" inputmode="decimal" value="${c.cashNow===null?'':Math.round(c.cashNow)}" placeholder=""></label>
   <label class="pr"><span>المتاح في الكريديت دلوقتي</span><input data-w="card" inputmode="decimal" value="${c.cardNow===null?'':Math.round(c.cardNow)}" placeholder=""></label>
   <label class="pr"><span>حد الكريديت<small>اختياري</small></span><input data-w="limit" inputmode="decimal" value="${S.W.limit||''}" placeholder=""></label>
   <label class="pr"><span>يوم السداد كل شهر<small>اختياري، من 1 لـ 31</small></span><input data-w="due" inputmode="numeric" value="${S.W.due||''}" placeholder=""></label></details>`;
@@ -593,9 +614,11 @@ $('#cats').addEventListener('click',e=>{const b=e.target.closest('[data-env]');i
 $('#setup').addEventListener('click',e=>{
   if(!e.target.closest('#sSave'))return;
   if(!S.cfg||!store){toast('استنى ثانية، لسه بيحمّل');return}
-  const cash=evalX($('#sCash').value),card=evalX($('#sCard').value)||0,lim=evalX($('#sLim').value)||0;
-  if(isNaN(cash)){toast('اكتب معاك كام دلوقتي');$('#sCash').focus();return}
-  S.W={...S.W,cash,card,limit:lim,start:todayS(),startTs:Date.now()};saveCfg(true);render();toast('تمام! من دلوقتي كل حاجة بتتحسب أول بأول');
+  const carry=evalX($('#sCarry').value);
+  if(isNaN(carry)){toast('اكتب كان معاك كام قبل القبض، ولو مفيش اكتب 0');$('#sCarry').focus();return}
+  S.W={...S.W,carry,carryMonth:todayS().slice(0,7)};
+  if($('#sCard')){const card=evalX($('#sCard').value);if(!isNaN(card))S.W={...S.W,card,limit:evalX($('#sLim').value)||0,start:todayS(),startTs:Date.now()}}
+  $('#setup').innerHTML='';saveCfg(true);render();toast('تمام! كده كل حاجة بتتخصم من فلوس الشهر');
 });
 const goDay=ds=>{S.day=ds;const m=ds.slice(0,7);if(m!==S.month){S.month=m;if(store)watchMonth();else render()}else render()};
 const shift=d=>{const p=S.day.split('-').map(Number),n=new Date(p[0],p[1]-1,p[2]+d);goDay(`${n.getFullYear()}-${pad(n.getMonth()+1)}-${pad(n.getDate())}`)};
@@ -619,7 +642,8 @@ pb.addEventListener('input',e=>{
     const f=t.dataset.w,v=evalX(t.value);
     if(f==='limit')S.W.limit=v>0?v:0;
     else if(f==='due')S.W.due=v>0?Math.min(31,Math.round(v)):0;
-    else{if(isNaN(v))return;const c=calc();S.W={...S.W,cash:f==='cash'?v:(c.cashNow??0),card:f==='card'?v:(c.cardNow??0),start:todayS(),startTs:Date.now()}}
+    else if(f==='cash'){if(isNaN(v)||!S.W.carryMonth)return;const c=calc();S.W={...S.W,carry:S.W.carry+(v-c.cashNow)}}
+    else{if(isNaN(v))return;S.W={...S.W,card:v,start:todayS(),startTs:Date.now()}}
     saveCfg();const c=calc();renderHero(c);renderPlanTop(c);return;
   }
   const row=t.closest('.mg');if(!row)return;
@@ -656,7 +680,7 @@ function route(){
   VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v);document.body.dataset.v=v;
   $$('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
 }
-addEventListener('hashchange',()=>{route();window.scrollTo({top:0,behavior:'instant'})});
+addEventListener('hashchange',()=>{route();$('#scr').scrollTop=0});
 route();render();
 real=localStore('flousy-v1');S.mode='app';store=real;updMode();connect();
 $('#exp').onclick=()=>{
