@@ -13,6 +13,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="فلوسي">
+<meta name="theme-color" content="#0a4239" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a2a25" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -29,7 +31,8 @@ button,a,input,select{touch-action:manipulation}
 html,body{height:100%;overflow:hidden}
 html{background:light-dark(#f3f6f4,#151e1c)}
 body{margin:0;background:light-dark(#f3f6f4,#151e1c);color:var(--ink);font:16px/1.55 "Readex Pro",Tahoma,sans-serif}
-#shell{position:fixed;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;background:var(--bg)}
+#shell{position:fixed;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;background:var(--deep)}
+#scr{background:linear-gradient(var(--deep) 0,var(--deep) 200px,var(--bg) 200px)}
 #scr{flex:1 1 auto;min-height:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;padding-bottom:40px}
 body.lock{overflow:hidden}
 button,input,select{font:inherit;color:inherit}button{cursor:pointer}
@@ -50,7 +53,8 @@ body.hid :is(#wCash,#wCard,#wCardS,#wCashS,#kDay,#kMon,.env .rem,.env .of,.gh sp
 <body class="hid">
 
 <style>
-.hero{background:var(--deep);color:#f4f8f6;padding:calc(10px + env(safe-area-inset-top)) 0 16px}
+.hero{background:var(--deep);color:#f4f8f6;padding:calc(18px + env(safe-area-inset-top)) 0 18px;border-radius:0 0 26px 26px}
+main{background:var(--bg)}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .brand{display:flex;align-items:center;gap:6px;font-size:17px;font-weight:700}.brand svg{width:28px;height:27px;flex:none}
 .mnav{display:flex;align-items:center;gap:4px;flex:none}.mnav .dn{flex:none}.top>div:first-child{min-width:0;flex:0 1 auto}.brand{min-width:0;overflow:hidden}
@@ -165,7 +169,7 @@ body.hid :is(#wCash,#wCard,#wCardS,#wCashS,#kDay,#kMon,.env .rem,.env .of,.gh sp
   <div class="row"><button class="sec" id="copyPrev">انسخ تقسيمة الشهر اللي فات</button></div>
   <div id="plan-body"></div>
   <h2>نسخة احتياطية</h2>
-  <p class="sample">إصدار الأبلكيشن: 22 · بياناتك محفوظة على الموبايل ده بس. خد نسخة كل فترة عشان لو غيّرت الموبايل أو مسحت المتصفح.</p>
+  <p class="sample">إصدار الأبلكيشن: 23 · بياناتك محفوظة على الموبايل ده بس. خد نسخة كل فترة عشان لو غيّرت الموبايل أو مسحت المتصفح.</p>
   <div class="row"><button class="sec" id="cpy">انسخ نسخة احتياطية</button><button class="sec" id="pst">رجّع من نسخة</button><button class="sec" id="exp">نزّلها كملف</button><label class="sec" style="display:inline-flex;align-items:center;cursor:pointer">رجّع من ملف<input type="file" id="imp" accept=".json,application/json" hidden></label></div>
   <div id="pstBox" hidden><textarea id="pstTxt" rows="4" style="width:100%;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);color:var(--ink);direction:ltr" placeholder="الصق النسخة هنا"></textarea><div class="row"><button class="pri" id="pstGo">رجّع البيانات</button></div></div>
 </section>
