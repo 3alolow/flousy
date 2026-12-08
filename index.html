@@ -164,7 +164,7 @@ body.hid :is(#wCash,#wCard,#wCardS,#wCashS,#kDay,#kMon,.env .rem,.env .of,.gh sp
   <div class="row"><button class="sec" id="copyPrev">انسخ تقسيمة الشهر اللي فات</button></div>
   <div id="plan-body"></div>
   <h2>نسخة احتياطية</h2>
-  <p class="sample">إصدار الأبلكيشن: 18 · بياناتك محفوظة على الموبايل ده بس. خد نسخة كل فترة عشان لو غيّرت الموبايل أو مسحت المتصفح.</p>
+  <p class="sample">إصدار الأبلكيشن: 19 · بياناتك محفوظة على الموبايل ده بس. خد نسخة كل فترة عشان لو غيّرت الموبايل أو مسحت المتصفح.</p>
   <div class="row"><button class="sec" id="exp">نزّل نسخة احتياطية</button><label class="sec" style="display:inline-flex;align-items:center;cursor:pointer">رجّع من نسخة<input type="file" id="imp" accept=".json,application/json" hidden></label></div>
 </section>
 
@@ -281,6 +281,19 @@ const grp=e=>e.g==='fix'?'fix':'var';
 const envName=id=>(S.envs.find(e=>e.id===id)||{}).name||'بند اتمسح';
 const setupDone=()=>!!S.W.carryMonth;
 
+/* ---------- iOS home-screen app: re-measure the screen after the keyboard closes ---------- */
+let maxH=Math.max(innerHeight,navigator.standalone?screen.height:0);
+function heal(){
+  if(innerHeight>maxH)maxH=innerHeight;
+  const a=document.activeElement;if(a&&a.matches&&a.matches('input,select,textarea'))return;
+  if(innerHeight>=maxH-4)return;
+  const sh=document.getElementById('shell'),sc=document.getElementById('scr');if(!sh)return;
+  const st=sc?sc.scrollTop:0;sh.style.display='none';void sh.offsetHeight;sh.style.display='';if(sc)sc.scrollTop=st;
+}
+document.addEventListener('focusout',()=>{setTimeout(heal,140);setTimeout(heal,600)});
+addEventListener('resize',()=>setTimeout(heal,140));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(heal,300)});
+addEventListener('load',()=>setTimeout(heal,300));
 /* ---------- storage ---------- */
 function localStore(key){
   let d;try{d=JSON.parse(localStorage.getItem(key))||{}}catch(e){d={}}
