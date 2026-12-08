@@ -33,8 +33,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 h1{font-size:22px;line-height:1.2;margin:18px 0 8px;text-wrap:balance}h2{font-size:16px;margin:22px 0 8px}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .sample{font-size:13px;color:var(--mute);margin:10px 0 0}
-html{scroll-behavior:smooth}
-.view{animation:fade .28s cubic-bezier(.2,.8,.2,1)}@keyframes fade{from{opacity:0;transform:translateY(8px)}}
+.view{animation:fade .28s cubic-bezier(.2,.8,.2,1)}@keyframes fade{from{opacity:0}}
 button{transition:transform .14s ease,background-color .2s,color .2s,border-color .2s}button:active{transform:scale(.96)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -52,7 +51,9 @@ button{transition:transform .14s ease,background-color .2s,color .2s,border-colo
 .big{margin:0;font-size:clamp(40px,12vw,62px);font-weight:700;line-height:1.05}.big small{font-size:.36em;font-weight:500;opacity:.7;margin-inline-start:6px}.big.neg{color:#ff9d93}
 .hint{margin:6px 0 0;color:#ffd48a;font-size:14px;min-height:1.4em}
 .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px}
-.kpis>div{background:rgb(255 255 255/.07);border-radius:14px;padding:9px 10px;display:grid;gap:1px;align-content:start}
+.kpis>button{background:rgb(255 255 255/.07);border:1px solid transparent;border-radius:14px;padding:9px 10px;display:grid;gap:1px;align-content:start;text-align:start;color:#fff;cursor:pointer}.kpis>button:hover{border-color:rgb(255 255 255/.25)}.kpis em{font-style:normal}
+.chev{font-style:normal;opacity:.6;font-size:13px}.kpis>button{position:relative;padding-inline-end:18px}.kpis .chev{position:absolute;inset-inline-end:8px;top:9px}
+.bigb{display:block;width:100%;text-align:start;background:none;border:0;padding:0;color:#fff;cursor:pointer}.bigb .lbl,.bigb .big{display:block}
 .kpis .kc{background:#1f2733;border:1px solid rgb(255 255 255/.1)}
 .kpis span{font-size:12px;opacity:.72}.kpis b{font-size:17px;line-height:1.3}.kpis small{font-size:11px;opacity:.7;line-height:1.3}
 .acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
@@ -68,13 +69,12 @@ button{transition:transform .14s ease,background-color .2s,color .2s,border-colo
       <b class="brand"><svg viewBox="60 90 400 380" aria-hidden="true"><defs><linearGradient id="wl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ef8a43"/><stop offset="1" stop-color="#b9541d"/></linearGradient><linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b4521c"/><stop offset="1" stop-color="#8a3a12"/></linearGradient><filter id="sh" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="14"/><feOffset dy="18"/><feComponentTransfer><feFuncA type="linear" slope=".45"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="bs" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation="6"/><feOffset dy="6"/><feComponentTransfer><feFuncA type="linear" slope=".3"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter><g id="bill"><rect x="-122" y="-68" width="244" height="136" rx="14"/><rect x="-108" y="-54" width="216" height="108" rx="8" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="5"/><circle r="26" fill="#fff" fill-opacity=".38"/><circle cx="-80" cy="-30" r="8" fill="#fff" fill-opacity=".5"/><circle cx="80" cy="30" r="8" fill="#fff" fill-opacity=".5"/></g></defs><g filter="url(#bs)"><use href="#bill" transform="translate(230 200) rotate(-17)" fill="#22b573"/><use href="#bill" transform="translate(262 176) rotate(-2)" fill="#ffc53d"/><use href="#bill" transform="translate(292 198) rotate(14)" fill="#ff5f86"/></g><g filter="url(#sh)"><rect x="84" y="232" width="344" height="214" rx="44" fill="url(#wl)"/><rect x="100" y="248" width="312" height="182" rx="32" fill="none" stroke="#ffd9b3" stroke-opacity=".55" stroke-width="4" stroke-dasharray="12 10"/><rect x="300" y="292" width="150" height="92" rx="38" fill="url(#fl)"/><circle cx="348" cy="338" r="15" fill="#ffe3a6"/><circle cx="348" cy="338" r="6" fill="#b4521c"/></g></svg>فلوسي</b>
       <div class="mnav"><button id="mPrev" aria-label="الشهر اللي فات"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><polyline points="7,3 13,9 7,15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="dn" id="dName" aria-label="ارجع للنهارده"></button><button id="mNext" aria-label="الشهر الجاي"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><polyline points="11,3 5,9 11,15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
     </div>
-    <p class="lbl">معايا دلوقتي</p>
-    <p class="big num" id="wCash">—</p>
+    <button class="bigb" data-d="cash" aria-label="تفاصيل الفلوس اللي معايا"><span class="lbl">معايا دلوقتي <i class="chev">‹</i></span><span class="big num" id="wCash">—</span></button>
     <p class="hint" id="wCashS"></p>
     <div class="kpis">
-      <div class="kc"><span>متاح في الكريديت</span><b class="num" id="wCard">—</b><small id="wCardS"></small></div>
-      <div><span id="kDayL">صرفت النهارده</span><b class="num" id="kDay">0</b></div>
-      <div><span>صرفت الشهر ده</span><b class="num" id="kMon">0</b></div>
+      <button class="kc" data-d="card"><span>متاح في الكريديت <i class="chev">‹</i></span><b class="num" id="wCard">—</b><small id="wCardS"></small></button>
+      <button data-d="day"><span><em id="kDayL">صرفت النهارده</em> <i class="chev">‹</i></span><b class="num" id="kDay">0</b></button>
+      <button data-d="month"><span>صرفت الشهر ده <i class="chev">‹</i></span><b class="num" id="kMon">0</b></button>
     </div>
     <div class="acts"><button id="aInc">+ دخل فلوس</button><button id="aPay">سدّدت الكريديت</button><button id="aCalc">الحاسبة</button></div>
   </div>
@@ -118,7 +118,6 @@ button{transition:transform .14s ease,background-color .2s,color .2s,border-colo
 <main class="wrap">
 <section id="v-home" class="view">
   <div id="setup"></div>
-  <div class="dayb"><div class="dh2"><h2 id="dayT"></h2><span class="num" id="dayTot"></span></div><div id="dayList"></div></div>
   <div id="planNote"></div>
   <div id="cats"></div>
   <p class="sample">اضغط على أي بند عشان تسجّل مصروف منه على طول.</p>
@@ -179,10 +178,15 @@ button{transition:transform .14s ease,background-color .2s,color .2s,border-colo
 .nav a.on{color:var(--main);font-weight:600;background:var(--card)}
 #fab{justify-self:center;display:flex;align-items:center;justify-content:center;padding:0;line-height:1;width:58px;height:58px;margin-top:-24px;border-radius:50%;border:4px solid var(--bg);background:var(--acc);color:#1d1400;font-weight:700;font-size:15px;box-shadow:0 6px 18px rgb(0 0 0/.18)}
 .back{position:fixed;inset:0;background:rgb(0 0 0/.45);z-index:9;animation:bf .22s ease-out}@keyframes bf{from{opacity:0}}.back.out{animation:bo .18s ease-in forwards}@keyframes bo{to{opacity:0}}
-.sheet.out,.calc.out{animation:down .18s ease-in forwards}@keyframes down{to{opacity:0;transform:translateY(-14px) scale(.98)}}
+.sheet.out,.calc.out{animation:down .18s ease-in forwards}@keyframes down{to{opacity:0;transform:scale(.97)}}
 .sheet,.calc{position:fixed;z-index:10;top:calc(10px + env(safe-area-inset-top));left:10px;right:10px;max-width:520px;margin:0 auto;background:var(--bg);border-radius:18px;padding:14px;display:grid;gap:10px;max-height:calc(100dvh - 20px - env(safe-area-inset-top));overflow-y:auto;overscroll-behavior:contain;animation:up .26s cubic-bezier(.2,.8,.2,1);box-shadow:0 12px 40px rgb(0 0 0/.3)}
-.calc{z-index:12}
-@keyframes up{from{transform:translateY(-18px) scale(.98);opacity:0}}
+.calc{z-index:12}.det{z-index:11;align-content:start}
+.dt{display:flex;justify-content:space-between;align-items:center;gap:10px}.dt h2{margin:0;font-size:17px}.dt .sec{min-height:38px;padding:0 14px}
+.ds{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px}.ds div{background:var(--card);border-radius:12px;padding:9px 10px}.ds span{display:block;font-size:12px;color:var(--mute)}.ds b{font-size:17px}
+.dsec{margin:14px 0 2px;font-size:13px;color:var(--mute);font-weight:600}
+.cb{display:grid;grid-template-columns:8.5em minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;font-size:14px}.cb .bar{margin:0;height:8px}.cb .bar i{background:var(--main)}
+.empty2{color:var(--mute);font-size:14px;padding:8px 0;margin:0}
+@keyframes up{from{transform:scale(.97);opacity:0}}
 .sheet h2{margin:0;font-size:16px}
 .amtw{display:grid;grid-template-columns:minmax(0,1fr) 56px;gap:6px}
 .sheet #amt{font-size:30px;font-weight:700;text-align:center;direction:ltr;min-height:56px}.sheet #amt::placeholder{font-size:17px;font-weight:400;color:var(--mute);direction:rtl}
@@ -230,6 +234,7 @@ button{transition:transform .14s ease,background-color .2s,color .2s,border-colo
   <div class="keys" id="keys"></div>
   <div class="row" style="margin:0"><button class="pri" id="cUse">سجّلها كمصروف</button><button class="sec" id="cClose">اقفل</button></div>
 </div>
+<div class="calc det" id="det" hidden role="dialog" aria-labelledby="detT"><div class="dt"><h2 id="detT"></h2><button class="sec" id="detX">اقفل</button></div><div id="detB"></div></div>
 <div id="toast" role="status"><span id="tMsg"></span><button id="tBtn" hidden>رجّعه</button></div>
 
 <script>
@@ -355,7 +360,7 @@ function render(){
   renderHero(c);renderHome(c);renderPlanTop(c);
   const a=document.activeElement;
   if(!(a&&a.closest&&a.closest('#plan-body')))renderPlan(c);
-  renderLog();
+  renderLog();fillDet();
 }
 const tw=new WeakMap(),rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function tween(el,to,html){
@@ -365,6 +370,41 @@ function tween(el,to,html){
   const step=t=>{const k=Math.min(1,(t-t0)/d),e=1-Math.pow(1-k,3);el.innerHTML=html(from+(to-from)*e);if(k<1&&tw.get(el)===to)requestAnimationFrame(step)};
   requestAnimationFrame(step);
 }
+let detKind=null;
+function sumL(l){return l.reduce((s,x)=>s+(+x.amount||0),0)}
+function fillDet(){
+  if(!detKind)return;const c=calc(),B=$('#detB'),T=$('#detT');
+  const rowsOf=(l,k)=>l.map(x=>({...x,k})).sort((a,b)=>String(a.date).localeCompare(String(b.date))||(+a.ts||0)-(+b.ts||0)).map(itemRow).join('');
+  const mName=mFmt.format(new Date(c.y,c.mo-1,1));
+  if(detKind==='day'){
+    const p=S.day.split('-').map(Number),isT=S.day===todayS(),l=S.exp.filter(x=>x.date===S.day);
+    T.textContent=isT?'صرفت النهارده':'صرفت يوم '+dFmt.format(new Date(p[0],p[1]-1,p[2]));
+    const cd=sumL(l.filter(x=>x.pay==='card'));
+    B.innerHTML=`<div class="ds"><div><span>الإجمالي</span><b class="num">${fmt(c.daySp)}</b></div><div><span>كاش</span><b class="num">${fmt(c.daySp-cd)}</b></div><div><span>كريديت</span><b class="num">${fmt(cd)}</b></div></div>`+(l.length?rowsOf(l,'expenses'):`<p class="empty2">${isT?'ماصرفتش حاجة النهارده لسه.':'ماصرفتش حاجة اليوم ده.'}</p>`);
+  }else if(detKind==='month'){
+    T.textContent='صرفك في '+mName;
+    const rows=S.envs.map(e=>({e,s:c.by[e.id]||0})).filter(r=>r.s).sort((a,b)=>b.s-a.s),mx=rows.length?rows[0].s:1;
+    const days=c.cur?c.day:new Date(c.y,c.mo,0).getDate();
+    B.innerHTML=`<div class="ds"><div><span>صرفت</span><b class="num">${fmt(c.spent)}</b></div><div><span>كاش</span><b class="num">${fmt(c.cashM)}</b></div><div><span>كريديت</span><b class="num">${fmt(c.cardM)}</b></div><div><span>متوسط اليوم</span><b class="num">${fmt(days?c.spent/days:0)}</b></div></div>
+    <p class="dsec">صرفت في إيه</p>${rows.length?rows.map(r=>`<div class="cb"><span>${esc(r.e.name)}</span><span class="bar"><i style="width:${r.s/mx*100}%"></i></span><b class="num">${fmt(r.s)}</b></div>`).join(''):'<p class="empty2">لسه مفيش مصاريف الشهر ده.</p>'}`;
+  }else if(detKind==='card'){
+    T.textContent='الكريديت كارد';
+    const l=S.exp.filter(x=>x.pay==='card');
+    B.innerHTML=`<div class="ds"><div><span>المتاح</span><b class="num">${c.cardNow===null?'—':sfmt(c.cardNow)}</b></div>${c.owe!==null?`<div><span>عليك للبنك</span><b class="num">${fmt(Math.max(0,c.owe))}</b></div>`:''}<div><span>صرفت بيه الشهر ده</span><b class="num">${fmt(c.cardM)}</b></div><div><span>سدّدت الشهر ده</span><b class="num">${fmt(c.payM)}</b></div></div>
+    <div class="row"><button class="pri" data-go="cardexp">صرفت بالكريديت</button><button class="sec" data-go="pay">سدّدت</button></div>
+    <p class="dsec">مصاريف الكريديت في ${esc(mName)}</p>${l.length?rowsOf(l,'expenses'):'<p class="empty2">مفيش.</p>'}
+    ${S.pay.length?`<p class="dsec">التسديدات</p>${rowsOf(S.pay,'cardpay')}`:''}`;
+  }else{
+    T.textContent='الفلوس اللي معايا';
+    const l=S.exp.filter(x=>(x.pay||'cash')==='cash');
+    B.innerHTML=`<div class="ds"><div><span>معايا دلوقتي</span><b class="num">${c.cashNow===null?'—':sfmt(c.cashNow)}</b></div><div><span>دخل الشهر ده</span><b class="num">${fmt(c.inc)}</b></div><div><span>صرفت كاش</span><b class="num">${fmt(c.cashM)}</b></div>${c.payM?`<div><span>سدّدت للكريديت</span><b class="num">${fmt(c.payM)}</b></div>`:''}</div>
+    <div class="row"><button class="pri" data-go="inc">+ دخل فلوس</button></div>
+    <p class="dsec">الدخل في ${esc(mName)}</p>${S.inc.length?rowsOf(S.inc,'income'):'<p class="empty2">لسه مفيش دخل متسجل الشهر ده.</p>'}
+    <p class="dsec">المصاريف الكاش</p>${l.length?rowsOf(l,'expenses'):'<p class="empty2">مفيش.</p>'}`;
+  }
+}
+function openDet(k){detKind=k;fillDet();$('#det').hidden=false;$('#back').hidden=false;$('#detB').scrollTop=0;$('#det').scrollTop=0}
+function closeDet(){detKind=null;hideA($('#det'));if($('#sheet').hidden&&$('#calc').hidden)hideA($('#back'))}
 function renderHero(c){
   const t=todayS(),isT=S.day===t,p=S.day.split('-').map(Number),dt=new Date(p[0],p[1]-1,p[2]);
   $('#dName').innerHTML=`${esc(dFmt.format(dt))}${isT?'<em>النهارده</em>':'<em>ارجع للنهارده</em>'}`;
@@ -387,11 +427,6 @@ function renderHome(c){
     <label>حد الكريديت (اختياري)<input class="fin" id="sLim" inputmode="decimal" placeholder="" value="${S.W.limit||''}"></label>
     <button class="pri" id="sSave">ابدأ</button></section>`;
   }else su.innerHTML='';
-  const isT=S.day===todayS(),p=S.day.split('-').map(Number);
-  $('#dayT').textContent=isT?'النهارده':dFmt.format(new Date(p[0],p[1]-1,p[2]));
-  $('#dayTot').textContent=c.daySp?`صرفت ${fmt(c.daySp)} ج`+(c.dayCard?` (${fmt(c.dayCard)} كريديت)`:''):'';
-  const dl=[...S.exp.map(x=>({...x,k:'expenses'})),...S.inc.map(x=>({...x,k:'income'})),...S.pay.map(x=>({...x,k:'cardpay'}))].filter(x=>x.date===S.day).sort((a,b)=>(+a.ts||0)-(+b.ts||0));
-  $('#dayList').innerHTML=dl.length?dl.map(itemRow).join(''):`<p class="empty2">${isT?'ماسجّلتش حاجة النهارده لسه.':'مفيش حاجة متسجلة اليوم ده.'}</p>`;
   $('#planNote').innerHTML=!c.al&&S.al?`<div class="note">لسه ماقسّمتش فلوس الشهر. <a href="#plan">قسّمها</a> عشان تعرف فاضل كام في كل بند.</div>`:'';
   $('#cats').innerHTML=GROUPS.map(([g,label])=>{
     const es=S.envs.filter(e=>grp(e)===g);if(!es.length)return'';
@@ -458,7 +493,7 @@ function openSheet(k,env,amount){
   $('#shT').textContent=k==='exp'?'صرفت كام؟':k==='inc'?'دخلك كام؟':'سدّدت كام للكريديت؟';
   $('#amt').value=amount?String(Math.round(amount*100)/100):'';$('#note').value='';
   $('#date').value=S.day;
-  drawChips();$('#back').hidden=$('#sheet').hidden=false;document.body.classList.add('lock');
+  drawChips();$('#back').hidden=$('#sheet').hidden=false;void 0;
   if(!amount)setTimeout(()=>$('#amt').focus(),60);
 }
 function drawChips(){
@@ -477,7 +512,7 @@ function drawChips(){
 function splitLeftUpd(){const tot=evalX($('#amt').value)||0,sm=rows.reduce((s,r)=>s+(evalX(r.amt)||0),0),d=Math.round(tot-sm);$('#splitLeft').textContent=d===0?'المجموع مظبوط':d>0?`فاضل ${fmt(d)} توزّعه`:`زيادة ${fmt(-d)} عن المبلغ`}
 const newRow=()=>{const used=rows.map(r=>r.env);return{env:(S.envs.find(e=>!used.includes(e.id))||S.envs[0]||{}).id,amt:''}};
 const hideA=(el,cb)=>{if(el.hidden)return;if(rm){el.hidden=true;cb&&cb();return}el.classList.add('out');setTimeout(()=>{el.hidden=true;el.classList.remove('out');cb&&cb()},170)};
-const closeSheet=()=>{$('#amt').blur();hideA($('#sheet'));if($('#calc').hidden)hideA($('#back'));document.body.classList.remove('lock')};
+const closeSheet=()=>{$('#amt').blur();hideA($('#sheet'));if($('#calc').hidden&&!detKind)hideA($('#back'));void 0};
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;if(kind==='pay'){$('#amt').value=Math.round(calc().owe);return}sel=b.dataset.c;drawChips()});
 $('#payWay').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;payWay=b.dataset.p;try{localStorage.setItem('flousy-pay',payWay)}catch(err){}drawChips()});
 $('#splitBtn').onclick=()=>{splitOn=!splitOn;if(splitOn&&!rows.length){const a=newRow();if(sel)a.env=sel;rows=[a];rows.push(newRow())}drawChips()};
@@ -486,8 +521,8 @@ $('#amt').addEventListener('input',()=>{if(splitOn)splitLeftUpd()});
 $('#splitRows').addEventListener('input',e=>{const r=e.target.closest('.sr');if(!r)return;const x=rows[+r.dataset.i];if(e.target.matches('[data-sa]'))x.amt=e.target.value;if(e.target.matches('[data-se]'))x.env=e.target.value;splitLeftUpd()});
 $('#splitRows').addEventListener('change',e=>{const r=e.target.closest('.sr');if(r&&e.target.matches('[data-se]'))rows[+r.dataset.i].env=e.target.value});
 $('#splitRows').addEventListener('click',e=>{const b=e.target.closest('[data-sx]');if(!b)return;rows.splice(+b.closest('.sr').dataset.i,1);if(!rows.length)splitOn=false;drawChips()});
-$('#back').onclick=()=>{if(!$('#calc').hidden){closeCalc();return}closeSheet()};$('#cancel').onclick=closeSheet;
-addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#calc').hidden)closeCalc();else if(!$('#sheet').hidden)closeSheet()});
+$('#back').onclick=()=>{if(!$('#calc').hidden){closeCalc();return}if(!$('#sheet').hidden){closeSheet();return}if(detKind)closeDet()};$('#cancel').onclick=closeSheet;
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#calc').hidden)closeCalc();else if(!$('#sheet').hidden)closeSheet();else if(detKind)closeDet()});
 $('#sheet').addEventListener('submit',async e=>{
   e.preventDefault();
   const amount=evalX($('#amt').value);
@@ -527,8 +562,8 @@ let cx='',fromSheet=false;
 const KEYS=[['C','op'],['(','op'],[')','op'],['÷','op'],['7'],['8'],['9'],['×','op'],['4'],['5'],['6'],['−','op'],['1'],['2'],['3'],['+','op'],['0'],['.'],['⌫','op'],['=','eq']];
 $('#keys').innerHTML=KEYS.map(([k,c])=>`<button type="button" data-k="${k}"${c?` class="${c}"`:''}>${k}</button>`).join('');
 function calcShow(){const v=evalX(cx);$('#cExpr').textContent=cx;$('#cRes').textContent=cx?(isNaN(v)?'…':(Math.round(v*100)/100).toLocaleString('en-US')):'0'}
-function openCalc(fs){fromSheet=fs;cx=fs?norm($('#amt').value).replace(/\*/g,'×').replace(/\//g,'÷').replace(/-/g,'−'):'';$('#cUse').textContent=fs?'استخدم الرقم':'سجّلها كمصروف';calcShow();$('#calc').hidden=false;$('#back').hidden=false;document.body.classList.add('lock')}
-function closeCalc(){hideA($('#calc'));if($('#sheet').hidden){hideA($('#back'));document.body.classList.remove('lock')}}
+function openCalc(fs){fromSheet=fs;cx=fs?norm($('#amt').value).replace(/\*/g,'×').replace(/\//g,'÷').replace(/-/g,'−'):'';$('#cUse').textContent=fs?'استخدم الرقم':'سجّلها كمصروف';calcShow();$('#calc').hidden=false;$('#back').hidden=false;void 0}
+function closeCalc(){hideA($('#calc'));if($('#sheet').hidden&&!detKind){hideA($('#back'));void 0}}
 $('#keys').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;
   if(k==='C')cx='';else if(k==='⌫')cx=cx.slice(0,-1);else if(k==='='){const v=evalX(cx);if(!isNaN(v))cx=String(Math.round(v*100)/100)}else cx+=k;calcShow()});
 $('#cClose').onclick=closeCalc;
@@ -546,6 +581,9 @@ function toast(msg,undo){
 
 /* ---------- events ---------- */
 $('#fab').onclick=()=>openSheet('exp');
+document.querySelector('.hero').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b)openDet(b.dataset.d)});
+$('#detX').onclick=closeDet;
+$('#detB').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const g=b.dataset.go;detKind=null;$('#det').hidden=true;$('#back').classList.remove('out');if(g==='cardexp'){payWay='card';openSheet('exp')}else openSheet(g)});
 $('#aInc').onclick=()=>openSheet('inc');
 $('#aPay').onclick=()=>openSheet('pay');
 $('#cats').addEventListener('click',e=>{const b=e.target.closest('[data-env]');if(b)openSheet('exp',b.dataset.env)});
@@ -568,7 +606,7 @@ const onDel=async e=>{
   const st=store,{k:_,...clean}=o;
   try{await st.remove(k,o.id);toast('اتمسح',()=>st.add(k,clean))}catch(err){toast('ماتمسحش، جرّب تاني')}
 };
-$('#logList').addEventListener('click',onDel);$('#dayList').addEventListener('click',onDel);
+$('#logList').addEventListener('click',onDel);$('#detB').addEventListener('click',onDel);
 const pb=$('#plan-body');
 pb.addEventListener('input',e=>{
   const t=e.target;
@@ -615,7 +653,7 @@ function route(){
   VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v);document.body.dataset.v=v;
   $$('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
 }
-addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+addEventListener('hashchange',()=>{route();window.scrollTo({top:0,behavior:'instant'})});
 route();render();
 real=localStore('flousy-v1');S.mode='app';store=real;updMode();connect();
 $('#exp').onclick=()=>{
