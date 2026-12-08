@@ -43,14 +43,21 @@ h1{font-size:22px;line-height:1.2;margin:18px 0 8px;text-wrap:balance}h2{font-si
 .sample{font-size:13px;color:var(--mute);margin:10px 0 0}
 .view{animation:fade .28s cubic-bezier(.2,.8,.2,1)}@keyframes fade{from{opacity:0}}
 button{transition:transform .14s ease,background-color .2s,color .2s,border-color .2s}button:active{transform:scale(.96)}
-body.hid :is(#wCash,#wCard,#wCardS,#wCashS,#kDay,#kMon,.env .rem,.env .of,.gh span,.amt,.pt b,.ds b,.meq b,.dh span:last-child,.mo summary span,.cb b,.pr small,.svr b,.gp b,.bi .num,.bl .dh2 span){filter:blur(9px);cursor:pointer;user-select:none}
-:is(#wCash,#wCard,#wCardS,#wCashS,#kDay,#kMon,.env .rem,.env .of,.gh span,.amt,.pt b,.ds b,.meq b,.dh span:last-child,.mo summary span,.cb b,.pr small,.svr b,.gp b,.bi .num,.bl .dh2 span){transition:filter .3s ease}
+body.hid :is(#wCash,#wCard,#wCardS,#wCashS,#kDay,#kMon,.env .rem,.env .of,.gh span,.amt,.pt b,.ds b,.meq b,.dh span:last-child,.mo summary span,.cb b,.pr small,.svr b,.gp b,.bi .num,.bl .dh2 span):not(.pv-on):not(.pv-on *){filter:blur(7px);opacity:.32;cursor:pointer;user-select:none}
+:is(#wCash,#wCard,#wCardS,#wCashS,#kDay,#kMon,.env .rem,.env .of,.gh span,.amt,.pt b,.ds b,.meq b,.dh span:last-child,.mo summary span,.cb b,.pr small,.svr b,.gp b,.bi .num,.bl .dh2 span){transition:filter .3s ease,opacity .3s ease}
 .eye{display:flex;align-items:center;justify-content:center;width:34px;height:34px;flex:none;border:0;border-radius:12px;background:rgb(255 255 255/.08);color:#fff}
 .eye .o{display:none}body.hid .eye .o{display:block}body.hid .eye .c{display:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body class="hid">
+<div id="lock" hidden style="position:fixed;inset:0;z-index:60;background:var(--deep);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center">
+  <div style="width:84px;height:80px"><svg style="width:84px;height:80px" viewBox="60 90 400 380" aria-hidden="true"><defs><linearGradient id="wl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ef8a43"/><stop offset="1" stop-color="#b9541d"/></linearGradient><linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b4521c"/><stop offset="1" stop-color="#8a3a12"/></linearGradient><filter id="sh" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="14"/><feOffset dy="18"/><feComponentTransfer><feFuncA type="linear" slope=".45"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="bs" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation="6"/><feOffset dy="6"/><feComponentTransfer><feFuncA type="linear" slope=".3"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter><g id="bill"><rect x="-122" y="-68" width="244" height="136" rx="14"/><rect x="-108" y="-54" width="216" height="108" rx="8" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="5"/><circle r="26" fill="#fff" fill-opacity=".38"/><circle cx="-80" cy="-30" r="8" fill="#fff" fill-opacity=".5"/><circle cx="80" cy="30" r="8" fill="#fff" fill-opacity=".5"/></g></defs><g filter="url(#bs)"><use href="#bill" transform="translate(230 200) rotate(-17)" fill="#22b573"/><use href="#bill" transform="translate(262 176) rotate(-2)" fill="#ffc53d"/><use href="#bill" transform="translate(292 198) rotate(14)" fill="#ff5f86"/></g><g filter="url(#sh)"><rect x="84" y="232" width="344" height="214" rx="44" fill="url(#wl)"/><rect x="100" y="248" width="312" height="182" rx="32" fill="none" stroke="#ffd9b3" stroke-opacity=".55" stroke-width="4" stroke-dasharray="12 10"/><rect x="300" y="292" width="150" height="92" rx="38" fill="url(#fl)"/><circle cx="348" cy="338" r="15" fill="#ffe3a6"/><circle cx="348" cy="338" r="6" fill="#b4521c"/></g></svg></div>
+  <b style="font-size:22px">فلوسي مقفول</b>
+  <button class="pri" id="lockGo" style="background:#fff;color:var(--deep);border-color:#fff;min-width:220px">افتح بـ Face ID</button>
+  <button class="link" id="lockAlt" style="color:#ffd48a">افتح بالكود البديل</button>
+  <div id="lockCodeBox" hidden style="display:grid;gap:8px;width:min(260px,80vw)"><input id="lockCode" type="password" inputmode="numeric" class="fin" style="text-align:center" placeholder="الكود البديل"><button class="sec" id="lockCodeGo" style="color:#fff;border-color:#fff">افتح</button></div>
+</div>
 
 <style>
 .hero{background:var(--deep);color:#f4f8f6;padding:calc(18px + env(safe-area-inset-top)) 0 18px;border-radius:0 0 26px 26px}
@@ -179,10 +186,12 @@ main{background:var(--bg)}
   <div class="pt" id="planTop"></div>
   <div class="row"><button class="sec" id="copyPrev">انسخ تقسيمة الشهر اللي فات</button></div>
   <div id="plan-body"></div>
+  <h2>القفل بـ Face ID</h2>
+  <div id="lockSet" class="cl"></div>
   <h2>النسخة الأونلاين</h2>
   <div id="cloud" class="cl"><p class="sample">بيحمّل…</p></div>
   <h2>نسخة احتياطية يدوي</h2>
-  <p class="sample">إصدار الأبلكيشن: 26 · بياناتك محفوظة على الموبايل ده بس. خد نسخة كل فترة عشان لو غيّرت الموبايل أو مسحت المتصفح.</p>
+  <p class="sample">إصدار الأبلكيشن: 27 · بياناتك محفوظة على الموبايل ده بس. خد نسخة كل فترة عشان لو غيّرت الموبايل أو مسحت المتصفح.</p>
   <div class="row"><button class="sec" id="cpy">انسخ نسخة احتياطية</button><button class="sec" id="pst">رجّع من نسخة</button><button class="sec" id="exp">نزّلها كملف</button><label class="sec" style="display:inline-flex;align-items:center;cursor:pointer">رجّع من ملف<input type="file" id="imp" accept=".json,application/json" hidden></label></div>
   <div id="pstBox" hidden><textarea id="pstTxt" rows="4" style="width:100%;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);color:var(--ink);direction:ltr" placeholder="الصق النسخة هنا"></textarea><div class="row"><button class="pri" id="pstGo">رجّع البيانات</button></div></div>
 </section>
@@ -458,7 +467,7 @@ function renderNow(){
   renderHero(c);renderHome(c);
   if(v==='plan'){renderPlanTop(c);const a=document.activeElement;if(!(a&&a.closest&&a.closest('#plan-body')))renderPlan(c)}
   if(v==='log')renderLog();
-  fillDet();
+  fillDet();applyReveal();
 }
 const tw=new WeakMap(),rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function tween(el,to,html){
@@ -535,7 +544,7 @@ function fillDet(){
     ${S.pay.length?`<p class="dsec">تسديدات الكريديت</p>${rowsOf(S.pay,'cardpay')}`:''}`;
   }
 }
-function openDet(k){detKind=k;if(k==='sav'&&!S.SV.price)fetchGold(false);fillDet();$('#det').hidden=false;$('#back').hidden=false;$('#detB').scrollTop=0;$('#det').scrollTop=0}
+function openDet(k){setTimeout(applyReveal,0);detKind=k;if(k==='sav'&&!S.SV.price)fetchGold(false);fillDet();$('#det').hidden=false;$('#back').hidden=false;$('#detB').scrollTop=0;$('#det').scrollTop=0}
 function closeDet(){detKind=null;hideA($('#det'));if($('#sheet').hidden&&$('#calc').hidden)hideA($('#back'))}
 function renderHero(c){
   const t=todayS(),isT=S.day===t,p=S.day.split('-').map(Number),dt=new Date(p[0],p[1]-1,p[2]);
@@ -629,7 +638,7 @@ function renderLog(){
     return `<details class="mo" data-m="${esc(m)}"${openM.has(m)?' open':''}><summary><b>${y&&mo?esc(mFmt.format(new Date(y,mo-1,1))):esc(m)}${m===cm?'<em class="now">الشهر ده</em>':''}</b><span class="num">صرف ${fmt(sp)}${inc?` · دخل ${fmt(inc)}`:''}</span></summary>${h}</details>`;
   }).join('');
 }
-$('#logList').addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('.mo')){const was=openM.has(d.dataset.m);d.open?openM.add(d.dataset.m):openM.delete(d.dataset.m);if(d.open&&!was)renderLog()}},true);
+$('#logList').addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('.mo')){const was=openM.has(d.dataset.m);d.open?openM.add(d.dataset.m):openM.delete(d.dataset.m);if(d.open&&!was){renderLog();applyReveal()}}},true);
 
 /* ---------- sheet ---------- */
 let kind='exp',sel=null,splitOn=false,rows=[];
@@ -739,11 +748,28 @@ $('#aCalc').onclick=()=>openCalc(false);$('#nCalc').onclick=()=>openCalc(false);
 document.addEventListener('focusin',e=>{const t=e.target;if(t.matches&&t.matches('input[inputmode]')&&t.value)setTimeout(()=>{try{t.select()}catch(err){}},0)});
 /* ---------- privacy blur ---------- */
 const PSEL='#wCash,#wCard,#wCardS,#wCashS,#kDay,#kMon,.env .rem,.env .of,.gh span,.amt,.pt b,.ds b,.meq b,.dh span:last-child,.mo summary span,.cb b,.pr small,.svr b,.gp b,.bi .num,.bl .dh2 span';let hidT=null;
-function hideNums(){clearTimeout(hidT);document.body.classList.add('hid')}
-function showNums(){document.body.classList.remove('hid');clearTimeout(hidT);hidT=setTimeout(hideNums,10000)}
-document.addEventListener('click',e=>{
+const UNIT='[data-env],[data-d],.li,.bi,.mo summary,.cb,.pr,.gp,.svr>span,.ds>div,.eqr,.gh,.bl .dh2,.pt>div,#wCashS,#wCardS';
+const REV=new Map();
+const gate=async()=>window.__faceGate?await window.__faceGate():true;
+function unitKey(u){if(u.id)return '#'+u.id;for(const a of ['env','d','m']){const v=u.dataset&&u.dataset[a];if(v)return `[data-${a}="${String(v).replace(/["\\]/g,'')}"]`}return null}
+function applyReveal(){
+  $$('.pv-on').forEach(x=>{const k=x.dataset.pvk;if(k&&!REV.has(k)){x.classList.remove('pv-on');delete x.dataset.pvk}});
+  for(const k of REV.keys()){try{$$(k).forEach(x=>{x.classList.add('pv-on');x.dataset.pvk=k})}catch(e){}}
+}
+function revealUnit(u){
+  const k=unitKey(u);
+  if(!k){u.classList.add('pv-on');setTimeout(()=>u.classList.remove('pv-on'),10000);return}
+  clearTimeout(REV.get(k));REV.set(k,setTimeout(()=>{REV.delete(k);applyReveal()},10000));applyReveal();
+}
+function hideNums(){clearTimeout(hidT);document.body.classList.add('hid');for(const t of REV.values())clearTimeout(t);REV.clear();applyReveal();$$('.pv-on').forEach(x=>x.classList.remove('pv-on'))}
+async function showNums(){if(!(await gate()))return;document.body.classList.remove('hid');clearTimeout(hidT);hidT=setTimeout(hideNums,10000)}
+document.addEventListener('click',async e=>{
   if(e.target.closest('#eye')){document.body.classList.contains('hid')?showNums():hideNums();return}
-  if(document.body.classList.contains('hid')&&e.target.closest(PSEL+',.kpis>button,.bigb')){e.preventDefault();e.stopPropagation();showNums()}
+  if(!document.body.classList.contains('hid'))return;
+  const n=e.target.closest(PSEL);if(!n||n.closest('.pv-on')||n.classList.contains('pv-on'))return;
+  e.preventDefault();e.stopPropagation();
+  if(!(await gate()))return;
+  revealUnit(n.closest(UNIT)||n);
 },true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)hideNums()});
 /* ---------- toast ---------- */
@@ -943,8 +969,15 @@ function drawCloud(){
     <div class="row"><button class="pri" data-cl="get">رجّع من الأونلاين</button><button class="sec" data-cl="replace">استبدلها بنسخة الموبايل ده</button><button class="sec" data-cl="out">اخرج</button></div>`;return}
   const at=+lsg('flousy-sync-at');
   el.innerHTML=`<p class="sample">داخل بـ <b>${cEsc(sbUser.email)}</b> · النسخة بتترفع لوحدها مع كل تعديل.<br>${sbErr?`<span style="color:var(--bad)">آخر محاولة مانجحتش: ${cEsc(sbErr)}</span>`:at?'آخر نسخة: '+cEsc(tFmt.format(new Date(at))):'لسه مااترفعش حاجة'}</p>
-    <div class="row"><button class="pri" data-cl="now">ارفع دلوقتي</button><button class="sec" data-cl="get">رجّع من الأونلاين</button><button class="sec" data-cl="out">اخرج</button></div>`;
+    <div class="row"><button class="pri" data-cl="now">ارفع دلوقتي</button><button class="sec" data-cl="get">رجّع من الأونلاين</button><button class="sec" data-cl="out">اخرج</button></div>
+    <details class="mgr" id="hist"><summary>النسخ القديمة (نسخة كل يوم لآخر ٣٠ يوم)</summary><div id="histList"><p class="sample">بيحمّل…</p></div></details>`;
 }
+$('#cloud').addEventListener('toggle',async e=>{
+  if(e.target.id!=='hist'||!e.target.open)return;
+  try{const {data,error}=await sb.from('vault_history').select('id,saved_at').order('id',{ascending:false}).limit(30);if(error)throw error;
+    $('#histList').innerHTML=data&&data.length?data.map(r=>`<div class="li" style="grid-template-columns:minmax(0,1fr) auto"><span>${cEsc(tFmt.format(new Date(r.saved_at)))}</span><button class="sec" data-cl="hget" data-hid="${+r.id}">رجّعها</button></div>`).join(''):'<p class="sample">لسه مفيش نسخ قديمة. أول نسخة هتتحفظ بكرة.</p>'}
+  catch(err){$('#histList').innerHTML='<p class="sample">النسخ القديمة مش متفعّلة في Supabase لسه.</p>'}
+},true);
 $('#cloud').addEventListener('click',async e=>{
   const b=e.target.closest('[data-cl]');if(!b)return;const k=b.dataset.cl;
   try{
@@ -968,6 +1001,13 @@ $('#cloud').addEventListener('click',async e=>{
       return;
     }
     if(k==='now'){await upload(true);return}
+    if(k==='hget'){
+      if(!b.dataset.sure){b.dataset.sure='1';b.textContent='متأكد؟';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='رجّعها'}},4000);return}
+      const {data,error}=await sb.from('vault_history').select('data').eq('id',+b.dataset.hid).maybeSingle();if(error||!data)throw error||new Error('مش لاقيها');
+      let raw;try{raw=await decTxt(data.data,lsg('flousy-pass'))}catch(err){toast('النسخة دي متشفّرة بباسورد تاني');return}
+      const d=JSON.parse(raw);if(!d||!d.lists)throw new Error('bad');
+      lss('flousy-v1',raw);lss('flousy-linked','1');toast('رجعت النسخة القديمة');setTimeout(()=>location.reload(),800);return;
+    }
     if(k==='replace'){
       if(!b.dataset.sure){b.dataset.sure='1';b.textContent='متأكد؟ النسخة الأونلاين هتتمسح';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='استبدلها بنسخة الموبايل ده'}},4000);return}
       lss('flousy-linked','1');await upload(true);return;
@@ -982,6 +1022,57 @@ $('#cloud').addEventListener('click',async e=>{
     if(k==='out'){clearTimeout(syncT);await sb.auth.signOut();lss('flousy-pass',null);lss('flousy-sync-at',null);lss('flousy-linked',null);sbUser=null;drawCloud();toast('خرجت. بياناتك لسه على الموبايل');return}
   }catch(err){b.disabled=false;toast('حصلت مشكلة: '+((err&&err.message)||'جرّب تاني'))}
 });
+
+/* ---------- Face ID lock (passkey on this phone) ---------- */
+const hasWA=!!(window.PublicKeyCredential&&navigator.credentials&&navigator.credentials.create);
+const lockMode=()=>lsg('flousy-lock')||'off';
+let graceUntil=0,hiddenAt=0;
+const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+async function sha(t){return b64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('flousy|'+t)))}
+async function faceVerify(){
+  const id=lsg('flousy-cred');if(!id||!hasWA)return false;
+  try{const r=await navigator.credentials.get({publicKey:{challenge:rnd(32),allowCredentials:[{type:'public-key',id:ub64(id)}],userVerification:'required',timeout:60000}});return !!r}catch(e){return false}
+}
+async function faceRegister(){
+  const r=await navigator.credentials.create({publicKey:{challenge:rnd(32),rp:{name:'فلوسي'},user:{id:rnd(16),name:'flousy',displayName:'فلوسي'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},timeout:60000,attestation:'none'}});
+  lss('flousy-cred',b64(r.rawId));
+}
+window.__faceGate=async()=>{
+  if(lockMode()!=='nums')return true;
+  if(Date.now()<graceUntil)return true;
+  const ok=await faceVerify();if(ok)graceUntil=Date.now()+5*60e3;else toast('ماتأكدناش من Face ID');return ok;
+};
+function showLock(){if(lockMode()==='app'){$('#lock').hidden=false;$('#lockCodeBox').hidden=true}}
+async function tryUnlock(){if(await faceVerify()){$('#lock').hidden=true;graceUntil=Date.now()+5*60e3}}
+$('#lockGo').onclick=tryUnlock;
+$('#lockAlt').onclick=()=>{$('#lockCodeBox').hidden=false;$('#lockCode').focus()};
+$('#lockCodeGo').onclick=async()=>{if(await sha($('#lockCode').value)===lsg('flousy-lockcode')){$('#lock').hidden=true;$('#lockCode').value=''}else toast('الكود غلط')};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(hiddenAt&&Date.now()-hiddenAt>30000)showLock()});
+showLock();
+function drawLockSet(){
+  const el=$('#lockSet');if(!el)return;const m=lockMode();
+  if(!hasWA){el.innerHTML='<p class="sample">الموبايل ده مش بيدعم القفل بـ Face ID من الأبلكيشن.</p>';return}
+  if(m==='off'){el.innerHTML=`<p class="sample">لما تفعّله، الآيفون هيطلب Face ID. ولازم تعمل كود بديل تفتح بيه لو Face ID ماشتغلش.</p>
+    <input class="fin cin" id="lkCode" type="password" inputmode="numeric" placeholder="كود بديل (4 أرقام أو أكتر)" style="direction:ltr;text-align:center">
+    <div class="row"><button class="pri" data-lk="app">اقفل الأبلكيشن كله</button><button class="sec" data-lk="nums">اقفل الأرقام بس</button></div>`;return}
+  el.innerHTML=`<p class="sample">شغال: ${m==='app'?'الأبلكيشن كله بيتقفل لما تفتحه، أو لما ترجعله بعد نص دقيقة':'الأرقام المخفية مش بتظهر غير بـ Face ID (وبعدها تفضل متاحة ٥ دقايق)'}.</p>
+    <div class="row"><button class="sec" data-lk="${m==='app'?'nums':'app'}">${m==='app'?'خليه للأرقام بس':'خليه للأبلكيشن كله'}</button><button class="sec" data-lk="off" style="color:var(--bad);border-color:var(--bad)">الغي القفل</button></div>`;
+}
+$('#lockSet').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-lk]');if(!b)return;const k=b.dataset.lk;
+  try{
+    if(lockMode()==='off'){
+      const code=($('#lkCode')||{}).value||'';if(code.length<4){toast('اعمل كود بديل 4 أرقام على الأقل');return}
+      b.disabled=true;await faceRegister();b.disabled=false;
+      if(!(await faceVerify())){toast('ماقدرتش أتأكد من Face ID، جرّب تاني');return}
+      lss('flousy-lockcode',await sha(code));lss('flousy-lock',k);graceUntil=Date.now()+5*60e3;drawLockSet();toast('القفل اتفعّل');return;
+    }
+    if(!(await faceVerify())){toast('لازم Face ID عشان تغيّر القفل');return}
+    if(k==='off'){lss('flousy-lock',null);lss('flousy-cred',null);lss('flousy-lockcode',null);drawLockSet();toast('القفل اتلغى');return}
+    lss('flousy-lock',k);drawLockSet();toast('اتغيّر');
+  }catch(err){b.disabled=false;toast('Face ID ماشتغلش: '+((err&&err.name)||''))}
+});
+drawLockSet();
 drawCloud();
 sbInit().then(()=>{drawCloud();if(sbUser&&lsg('flousy-pass')&&!lsg('flousy-sync-at'))upload(false)}).catch(()=>{sbErr='net';drawCloud()});
 if('serviceWorker' in navigator){
