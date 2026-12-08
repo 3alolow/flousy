@@ -160,7 +160,7 @@ body.hid :is(#wCash,#wCard,#wCardS,#wCashS,#kDay,#kMon,.env .rem,.env .of,.gh sp
   <div class="row"><button class="sec" id="copyPrev">انسخ تقسيمة الشهر اللي فات</button></div>
   <div id="plan-body"></div>
   <h2>نسخة احتياطية</h2>
-  <p class="sample">بياناتك محفوظة على الموبايل ده بس. خد نسخة كل فترة عشان لو غيّرت الموبايل أو مسحت المتصفح.</p>
+  <p class="sample">إصدار الأبلكيشن: 16 · بياناتك محفوظة على الموبايل ده بس. خد نسخة كل فترة عشان لو غيّرت الموبايل أو مسحت المتصفح.</p>
   <div class="row"><button class="sec" id="exp">نزّل نسخة احتياطية</button><label class="sec" style="display:inline-flex;align-items:center;cursor:pointer">رجّع من نسخة<input type="file" id="imp" accept=".json,application/json" hidden></label></div>
 </section>
 
@@ -754,7 +754,12 @@ $('#imp').onchange=async e=>{
   const f=e.target.files[0];if(!f)return;
   try{const d=JSON.parse(await f.text());if(!d||typeof d!=='object'||!d.lists)throw 0;localStorage.setItem('flousy-v1',JSON.stringify(d));toast('رجعت البيانات');setTimeout(()=>location.reload(),700)}catch(err){toast('الملف ده مش نسخة من فلوسي')}
 };
-if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker' in navigator){
+  let reloaded=false;const hadCtl=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadCtl&&!reloaded){reloaded=true;location.reload()}});
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{const up=()=>r.update().catch(()=>{});up();document.addEventListener('visibilitychange',()=>{if(!document.hidden)up()})}).catch(()=>{});
+}
+
 }
 </script>
 </body>
