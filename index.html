@@ -199,7 +199,7 @@ main{background:var(--bg)}
   <h2>النسخة الأونلاين</h2>
   <div id="cloud" class="cl"><p class="sample">بيحمّل…</p></div>
   <h2>نسخة احتياطية يدوي</h2>
-  <p class="sample">إصدار الأبلكيشن: 32 · بياناتك محفوظة على الموبايل ده بس. خد نسخة كل فترة عشان لو غيّرت الموبايل أو مسحت المتصفح.</p>
+  <p class="sample">إصدار الأبلكيشن: 33 · بياناتك محفوظة على الموبايل ده بس. خد نسخة كل فترة عشان لو غيّرت الموبايل أو مسحت المتصفح.</p>
   <div class="row"><button class="sec" id="cpy">انسخ نسخة احتياطية</button><button class="sec" id="pst">رجّع من نسخة</button><button class="sec" id="exp">نزّلها كملف</button><label class="sec" style="display:inline-flex;align-items:center;cursor:pointer">رجّع من ملف<input type="file" id="imp" accept=".json,application/json" hidden></label></div>
   <div id="pstBox" hidden><textarea id="pstTxt" rows="4" style="width:100%;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);color:var(--ink);direction:ltr" placeholder="الصق النسخة هنا"></textarea><div class="row"><button class="pri" id="pstGo">رجّع البيانات</button></div></div>
 </section>
@@ -353,7 +353,7 @@ function localStore(key){
     saveAlloc:async(m,a)=>{d.alloc[m]=a;save()},
     watchList:(n,m,cb)=>sub(()=>cb(d.lists[n].filter(x=>x.month===m).map(x=>({...x})))),
     watchAll:(n,cb)=>sub(()=>cb(d.lists[n].map(x=>({...x})))),
-    add:async(n,o)=>{d.lists[n].push(o);save()},
+    add:async(n,o)=>{const l=d.lists[n],i=l.findIndex(x=>x.id===o.id);if(i>=0)l[i]=o;else l.push(o);save()},
     remove:async(n,id)=>{d.lists[n]=d.lists[n].filter(x=>x.id!==id);save()}
   };
 }
@@ -905,6 +905,10 @@ document.addEventListener('click',async e=>{
     const L=[];if(SU.salary)L.push(`المرتب: ${fmt(SU.salary)}`);if(SU.bills)L.push(`الالتزامات الثابتة: ${SU.bills.map(b=>`${esc(b.name)} ${fmt(b.amount)}`).join('، ')} (بدل اللي موجودين)`);
     if(SU.incoming)L.push(`فلوس جاية: ${SU.incoming.map(x=>`${esc(x.name)} ${fmt(x.amount)}`).join('، ')}`);if(SU.goal)L.push(SU.goal.amount>0?`هدف ${esc(SU.goal.name)}: ${fmt(SU.goal.amount)}`:`فلوس الجمعيات تتحط في: ${esc(SU.goal.name)}`);
     if(SU.wallet){if(SU.wallet.cash!=null)L.push(`معاك دلوقتي: ${fmt(SU.wallet.cash)}`);if(SU.wallet.card!=null)L.push(`المتاح في الكريديت: ${fmt(SU.wallet.card)}`)}
+    if(SU.income)L.push(`دخل يتسجّل: ${SU.income.map(x=>`${esc(x.note||x.source||'دخل')} ${fmt(x.amount)}`).join('، ')}`);
+    if(SU.pays)L.push(`سداد كريديت يتسجّل: ${SU.pays.map(x=>fmt(x.amount)).join('، ')}`);
+    if(SU.bills&&SU.bills.some(b=>b.paid))L.push(`اتدفع: ${SU.bills.filter(b=>b.paid).map(b=>esc(b.name)).join('، ')}`);
+    if(SU.carry!=null)L.push(`فضل من الشهر اللي فات: ${fmt(SU.carry)}`);
     if(SU.pre)L.push(`مصاريف قديمة على الكريديت تتحسب من الشهر ده: ${SU.pre.map(x=>fmt(x.amount)).join('، ')}`);
     $('#suPrev').innerHTML=`<div class="meq" style="margin:8px 0">${L.map(l=>`<div class="eqr"><span>${l}</span></div>`).join('')}</div><button class="pri" id="suGo">طبّق</button>`;return;
   }
@@ -913,13 +917,20 @@ document.addEventListener('click',async e=>{
   const o=SU,tmm=todayS().slice(0,7);SU=null;
   if(o.salary>0)S.W={...S.W,salary:+o.salary};
   if(Array.isArray(o.bills))S.BL=o.bills.map(b=>({id:nid(),name:String(b.name||'').slice(0,40),amount:+b.amount||0,day:Math.min(31,Math.max(0,+b.day||0)),env:S.envs.some(x=>x.id===b.env)?b.env:((S.envs.find(x=>x.g==='fix')||S.envs[0]||{}).id),pay:b.pay==='card'?'card':'cash',from:ym(b.from),until:ym(b.until)}));
-  if(Array.isArray(o.incoming))S.IN=o.incoming.map(x=>({id:nid(),name:String(x.name||''),month:ym(x.month),amount:+x.amount||0,got:false})).filter(x=>x.month&&x.amount>0);
+  if(Array.isArray(o.incoming)){const old=S.IN;S.IN=o.incoming.map(x=>{const m=ym(x.month),pr=old.find(i=>i.month===m&&+i.amount===+x.amount&&i.got);return{id:pr?pr.id:nid(),name:String(x.name||''),month:m,amount:+x.amount||0,got:!!pr}}).filter(x=>x.month&&x.amount>0)}
   if(o.goal)S.SV={...S.SV,goal:+o.goal.amount||0,goalName:String(o.goal.name||'')};
   const w=o.wallet||{};let ts=Date.now();
   if(w.card!=null){S.W={...S.W,card:+w.card,start:todayS(),startTs:ts};if(w.limit)S.W.limit=+w.limit}
-  if(w.cash!=null){if(S.W.carryMonth){const c=calc();S.W={...S.W,carry:S.W.carry+(+w.cash-(c.cashNow||0))}}else S.W={...S.W,carry:+w.cash-flowOf(tmm).net,carryMonth:tmm}}
+  if(o.carry!=null)S.W={...S.W,carry:+o.carry,carryMonth:tmm};
+  else if(w.cash!=null){if(S.W.carryMonth){const c=calc();S.W={...S.W,carry:S.W.carry+(+w.cash-(c.cashNow||0))}}else S.W={...S.W,carry:+w.cash-flowOf(tmm).net,carryMonth:tmm}}
   saveCfg(true);
-  try{for(const x of o.pre||[]){const d=todayS();await store.add('expenses',{id:nid(),amount:+x.amount,env:S.envs.some(e=>e.id===x.env)?x.env:'other',pay:x.pay==='cash'?'cash':'card',note:String(x.note||''),pre:1,date:d,month:d.slice(0,7),ts:S.W.startTs?S.W.startTs-1000:ts})}}catch(err){toast('اتظبط كله ماعدا المصاريف القديمة')}
+  const d0=todayS(),old=ts-1000,has=(l,ck)=>l.some(x=>x.ck===ck);
+  try{
+    for(const x of o.income||[])if(!has(S.allInc,x.ck))await store.add('income',{id:nid(),ck:x.ck,amount:+x.amount,source:String(x.source||'مرتب'),note:String(x.note||''),date:d0,month:tmm,ts:old});
+    for(const x of o.pays||[])if(!has(S.allPay,x.ck))await store.add('cardpay',{id:nid(),ck:x.ck,amount:+x.amount,note:String(x.note||''),date:d0,month:tmm,ts:old});
+    if(Array.isArray(o.bills))for(let i=0;i<o.bills.length;i++){const b=o.bills[i],nb=S.BL[i];if(!b.paid||!nb)continue;const ex=S.allExp.find(x=>x.ck===b.ck)||S.allExp.find(x=>x.bill&&mOf(x)===tmm&&x.note===nb.name&&+x.amount===nb.amount);if(ex)await store.add('expenses',{...ex,bill:nb.id,ck:b.ck});else await store.add('expenses',{id:nid(),ck:b.ck,amount:nb.amount,env:nb.env,pay:nb.pay,note:nb.name,bill:nb.id,date:d0,month:tmm,ts:old})}
+  }catch(err){toast('فيه حاجة ماتسجّلتش، جرّب تاني')}
+  try{for(const x of o.pre||[]){if(S.allExp.some(e=>e.pre&&+e.amount===+x.amount))continue;const d=todayS();await store.add('expenses',{id:nid(),amount:+x.amount,env:S.envs.some(e=>e.id===x.env)?x.env:'other',pay:x.pay==='cash'?'cash':'card',note:String(x.note||''),pre:1,date:d,month:d.slice(0,7),ts:S.W.startTs?S.W.startTs-1000:ts})}}catch(err){toast('اتظبط كله ماعدا المصاريف القديمة')}
   $('#suCode').value='';$('#suPrev').innerHTML='';render();toast('اتظبط! بص على الرئيسية');
 });
 const goDay=ds=>{S.day=ds;const m=ds.slice(0,7);if(m!==S.month){S.month=m;if(store)watchMonth();else render()}else render()};
