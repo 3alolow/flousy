@@ -43,8 +43,8 @@ h1{font-size:22px;line-height:1.2;margin:18px 0 8px;text-wrap:balance}h2{font-si
 .sample{font-size:13px;color:var(--mute);margin:10px 0 0}
 .view{animation:fade .28s cubic-bezier(.2,.8,.2,1)}@keyframes fade{from{opacity:0}}
 button{transition:transform .14s ease,background-color .2s,color .2s,border-color .2s}button:active{transform:scale(.96)}
-body.hid :is(#wCash,#wCard,#wCardS,#wCashS,#kDay,#kMon,#lvBig,#lvSub,.ic b,.env .rem,.env .of,.gh span,.amt,.pt b,.ds b,.meq b,.dh span:last-child,.mo summary span,.cb b,.pr small,.svr b,.gp b,.bi .num,.bl .dh2 span):not(.pv-on):not(.pv-on *){filter:blur(7px);opacity:.32;cursor:pointer;user-select:none}
-:is(#wCash,#wCard,#wCardS,#wCashS,#kDay,#kMon,#lvBig,#lvSub,.ic b,.env .rem,.env .of,.gh span,.amt,.pt b,.ds b,.meq b,.dh span:last-child,.mo summary span,.cb b,.pr small,.svr b,.gp b,.bi .num,.bl .dh2 span){transition:filter .3s ease,opacity .3s ease}
+body.hid :is(#wCash,#wCard,#wCardS,#wCashS,#wSav,.st b,.sr b,.sr small,.tdy .amt,#kDay,#kMon,#lvBig,#lvSub,.ic b,.env .rem,.env .of,.gh span,.amt,.pt b,.ds b,.meq b,.dh span:last-child,.mo summary span,.cb b,.pr small,.svr b,.gp b,.bi .num,.bl .dh2 span):not(.pv-on):not(.pv-on *){filter:blur(7px);opacity:.32;cursor:pointer;user-select:none}
+:is(#wCash,#wCard,#wCardS,#wCashS,#wSav,.st b,.sr b,.sr small,.tdy .amt,#kDay,#kMon,#lvBig,#lvSub,.ic b,.env .rem,.env .of,.gh span,.amt,.pt b,.ds b,.meq b,.dh span:last-child,.mo summary span,.cb b,.pr small,.svr b,.gp b,.bi .num,.bl .dh2 span){transition:filter .3s ease,opacity .3s ease}
 .eye{display:flex;align-items:center;justify-content:center;width:34px;height:34px;flex:none;border:0;border-radius:12px;background:rgb(255 255 255/.08);color:#fff}
 .eye .o{display:none}body.hid .eye .o{display:block}body.hid .eye .c{display:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -70,13 +70,22 @@ main{background:var(--bg)}
 .lbl{margin:14px 0 0;opacity:.75;font-size:14px}
 .big{margin:0;font-size:clamp(40px,12vw,62px);font-weight:700;line-height:1.05}.big small{font-size:.36em;font-weight:500;opacity:.7;margin-inline-start:6px}.big.neg{color:#ff9d93}
 .hint{margin:6px 0 0;color:#ffd48a;font-size:14px;min-height:1.4em}.hint:empty{display:none}
+.tdy{margin-top:16px;background:var(--card);border-radius:16px;padding:4px 14px 8px}.tdy .dh2{padding-top:12px}
+.stlink{display:block;margin:14px 0 4px;padding:14px;border-radius:14px;border:1px solid var(--line);text-align:center;color:var(--main);font-weight:600;text-decoration:none}
+.st{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.st div{background:var(--card);border-radius:14px;padding:12px}.st span{display:block;font-size:12.5px;color:var(--mute)}.st b{font-size:19px}.st small{display:block;font-size:12px;color:var(--mute);margin-top:2px}
+.ins{background:light-dark(#eef7f3,#16302a);border-radius:14px;padding:6px 14px;margin:12px 0}.ins p{margin:8px 0;font-size:14.5px;line-height:1.6}
+.sr{padding:12px 0;border-bottom:1px solid var(--line)}.sr:last-child{border-bottom:0}.sr .h{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.sr .h b{font-weight:600}.sr small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}
+.sr .bar{position:relative;height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:7px}.sr .bar i{position:absolute;inset-block:0;inset-inline-start:0;border-radius:9px;background:var(--main)}.sr.warn .bar i{background:#d9a02b}.sr.bad .bar i{background:var(--bad)}
+.chip2{font-size:11.5px;padding:1px 8px;border-radius:999px;margin-inline-start:6px;font-weight:600;background:light-dark(#e3f3ec,#1d3b31);color:var(--main)}.sr.warn .chip2{background:light-dark(#fbefd5,#3b3120);color:#b07a10}.sr.bad .chip2{background:light-dark(#fbe1de,#3d2220);color:var(--bad)}
+.box{background:var(--card);border-radius:16px;padding:4px 14px;margin:12px 0}.box h2{font-size:15px;margin:12px 0 4px}
+.dch{display:block;width:100%;height:120px;margin:6px 0}
 .live{display:grid;gap:2px;width:100%;margin-top:12px;text-align:start;background:rgb(255 255 255/.1);border:1px solid rgb(255 255 255/.18);border-radius:16px;padding:12px 14px;color:#fff;cursor:pointer;position:relative}
 .live .lbl2{font-size:13px;opacity:.8}.live .chev{position:absolute;inset-inline-end:12px;top:12px}
 .live b{font-size:30px;line-height:1.15;color:#ffd48a}.live b.neg{color:#ff9d93}.live small{font-size:13px;opacity:.85}
 .live .bar{height:6px;border-radius:9px;background:rgb(255 255 255/.15);overflow:hidden;margin-top:6px}.live .bar i{display:block;height:100%;background:#ffd48a;border-radius:9px;transition:width .4s}
-.ic{display:flex;align-items:center;justify-content:space-between;gap:10px;background:light-dark(#fff6df,#3a3020);border-radius:14px;padding:12px 14px;margin:12px 0}.ic div{display:grid;gap:2px}.ic small{color:var(--mute);font-size:13px}.ic button{flex:none}
+.ic div{min-width:0}.ic b{white-space:normal;overflow-wrap:anywhere}.ic{display:flex;align-items:center;justify-content:space-between;gap:10px;background:light-dark(#fff6df,#3a3020);border-radius:14px;padding:12px 14px;margin:12px 0}.ic div{display:grid;gap:2px}.ic small{color:var(--mute);font-size:13px}.ic button{flex:none}
 .goal{display:block;margin-top:8px;font-size:13px;color:var(--mute)}.goal .gbar{display:block;height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin:4px 0}.goal .gbar i{display:block;height:100%;background:#c9a227}
-.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:12px}
 .kpis>button{background:rgb(255 255 255/.07);border:1px solid transparent;border-radius:14px;padding:9px 10px;display:grid;gap:1px;align-content:start;text-align:start;color:#fff;cursor:pointer}.kpis>button:hover{border-color:rgb(255 255 255/.25)}.kpis em{font-style:normal}
 .chev{font-style:normal;opacity:.6;font-size:13px}.kpis>button{position:relative;padding-inline-end:18px}.kpis .chev{position:absolute;inset-inline-end:8px;top:9px}
 .bigb{display:block;width:100%;text-align:start;background:none;border:0;padding:0;color:#fff;cursor:pointer}.bigb .lbl,.bigb .big{display:block}
@@ -97,13 +106,12 @@ main{background:var(--bg)}
       <div style="display:flex;align-items:center;gap:8px"><b class="brand"><svg viewBox="60 90 400 380" aria-hidden="true"><defs><linearGradient id="wl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ef8a43"/><stop offset="1" stop-color="#b9541d"/></linearGradient><linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b4521c"/><stop offset="1" stop-color="#8a3a12"/></linearGradient><filter id="sh" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="14"/><feOffset dy="18"/><feComponentTransfer><feFuncA type="linear" slope=".45"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="bs" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation="6"/><feOffset dy="6"/><feComponentTransfer><feFuncA type="linear" slope=".3"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter><g id="bill"><rect x="-122" y="-68" width="244" height="136" rx="14"/><rect x="-108" y="-54" width="216" height="108" rx="8" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="5"/><circle r="26" fill="#fff" fill-opacity=".38"/><circle cx="-80" cy="-30" r="8" fill="#fff" fill-opacity=".5"/><circle cx="80" cy="30" r="8" fill="#fff" fill-opacity=".5"/></g></defs><g filter="url(#bs)"><use href="#bill" transform="translate(230 200) rotate(-17)" fill="#22b573"/><use href="#bill" transform="translate(262 176) rotate(-2)" fill="#ffc53d"/><use href="#bill" transform="translate(292 198) rotate(14)" fill="#ff5f86"/></g><g filter="url(#sh)"><rect x="84" y="232" width="344" height="214" rx="44" fill="url(#wl)"/><rect x="100" y="248" width="312" height="182" rx="32" fill="none" stroke="#ffd9b3" stroke-opacity=".55" stroke-width="4" stroke-dasharray="12 10"/><rect x="300" y="292" width="150" height="92" rx="38" fill="url(#fl)"/><circle cx="348" cy="338" r="15" fill="#ffe3a6"/><circle cx="348" cy="338" r="6" fill="#b4521c"/></g></svg>فلوسي</b><button class="eye" id="eye" aria-label="اظهر أو اخفي الأرقام"><svg class="c" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg><svg class="o" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><line x1="4" y1="20" x2="20" y2="4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>
       <div class="mnav"><button id="mPrev" aria-label="الشهر اللي فات"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><polyline points="7,3 13,9 7,15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="dn" id="dName" aria-label="ارجع للنهارده"></button><button id="mNext" aria-label="الشهر الجاي"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><polyline points="11,3 5,9 11,15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
     </div>
-    <button class="bigb" data-d="cash" aria-label="تفاصيل الفلوس اللي معايا"><span class="lbl">معايا دلوقتي <i class="chev">‹</i></span><span class="big num" id="wCash">—</span></button>
+    <button class="bigb" data-d="cash" aria-label="تفاصيل الفلوس اللي معايا"><span class="lbl">فاضل معاك من المرتب <i class="chev">‹</i></span><span class="big num" id="wCash">—</span></button>
     <p class="hint" id="wCashS"></p>
-    <button class="live" data-d="live" id="live" hidden><span class="lbl2">تقدر تصرف النهارده <i class="chev">‹</i></span><b class="num" id="lvBig">—</b><small id="lvSub"></small><span class="bar"><i id="lvBar"></i></span></button>
     <div class="kpis">
       <button class="kc" data-d="card"><span id="wCardL">عليك في الكريديت <i class="chev">‹</i></span><b class="num" id="wCard">—</b><small id="wCardS"></small></button>
-      <button data-d="day"><span><em id="kDayL">صرفت النهارده</em> <i class="chev">‹</i></span><b class="num" id="kDay">0</b></button>
-      <button data-d="month"><span>صرفت الشهر ده <i class="chev">‹</i></span><b class="num" id="kMon">0</b></button>
+      <button data-d="sav"><span>فلوس الجواز <i class="chev">‹</i></span><b class="num" id="wSav">—</b><small id="wSavS"></small></button>
+      <span hidden><em id="kDayL"></em><b id="kDay"></b><b id="kMon"></b></span>
     </div>
     <div class="acts"><button id="aInc">+ دخل فلوس</button><button id="aPay">سدّدت الكريديت</button><button id="aCalc">الحاسبة</button></div>
   </div>
@@ -166,10 +174,9 @@ main{background:var(--bg)}
   <div id="setup"></div>
   <div id="incoming"></div>
   <div id="bills"></div>
-  <div id="planNote"></div>
-  <div id="cats"></div>
-  <p class="sample">اضغط على أي بند عشان تسجّل مصروف منه على طول.</p>
-  <div id="savCard"></div>
+  <div class="tdy" id="today"></div>
+  <a class="stlink" href="#stats">شوف مصاريفك وتحليل الشهر ‹</a>
+  <div hidden><div id="planNote"></div><div id="cats"></div><div id="savCard"></div></div>
 </section>
 
 <style>
@@ -189,10 +196,8 @@ main{background:var(--bg)}
 .del.sure{width:auto;padding:0 8px;font-size:13px;background:var(--bad);color:#fff}
 </style>
 <section id="v-plan" class="view" hidden>
-  <h1>قسّم فلوس الشهر على البنود</h1>
-  <p class="sample" style="margin-top:0">حط لكل بند هتصرف عليه كام الشهر ده. مش لازم تقسّم كل البنود.</p>
-  <div class="pt" id="planTop"></div>
-  <div class="row"><button class="sec" id="copyPrev">انسخ تقسيمة الشهر اللي فات</button></div>
+  <h1>الإعدادات</h1>
+  <div hidden><div class="pt" id="planTop"></div><div class="row"><button class="sec" id="copyPrev"></button></div></div>
   <div id="plan-body"></div>
   <h2>كود إعداد من Claude</h2>
   <div class="cl"><p class="sample">انسخ الكود من الشات، ودوس الزرار ده.</p>
@@ -204,7 +209,7 @@ main{background:var(--bg)}
   <h2>النسخة الأونلاين</h2>
   <div id="cloud" class="cl"><p class="sample">بيحمّل…</p></div>
   <h2>نسخة احتياطية يدوي</h2>
-  <p class="sample">إصدار الأبلكيشن: 34 · بياناتك محفوظة على الموبايل ده بس. خد نسخة كل فترة عشان لو غيّرت الموبايل أو مسحت المتصفح.</p>
+  <p class="sample">إصدار الأبلكيشن: 35 · بياناتك محفوظة على الموبايل ده بس. خد نسخة كل فترة عشان لو غيّرت الموبايل أو مسحت المتصفح.</p>
   <div class="row"><button class="sec" id="cpy">انسخ نسخة احتياطية</button><button class="sec" id="pst">رجّع من نسخة</button><button class="sec" id="exp">نزّلها كملف</button><label class="sec" style="display:inline-flex;align-items:center;cursor:pointer">رجّع من ملف<input type="file" id="imp" accept=".json,application/json" hidden></label></div>
   <div id="pstBox" hidden><textarea id="pstTxt" rows="4" style="width:100%;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);color:var(--ink);direction:ltr" placeholder="الصق النسخة هنا"></textarea><div class="row"><button class="pri" id="pstGo">رجّع البيانات</button></div></div>
 </section>
@@ -224,6 +229,7 @@ main{background:var(--bg)}
 .tag{display:inline-block;font-size:11px;padding:0 6px;border-radius:6px;background:#1f2733;color:#fff;margin-inline-start:4px}
 .empty{padding:28px 16px;text-align:center;color:var(--mute);background:var(--card);border-radius:14px;margin-top:16px}
 </style>
+<section id="v-stats" class="view" hidden><div id="stats"></div></section>
 <section id="v-log" class="view" hidden>
   <h1>السجل</h1>
   <select class="sel" id="fEnv" aria-label="فلتر"></select>
@@ -273,10 +279,10 @@ html,body{overscroll-behavior:none}
 </style>
 <nav class="nav" aria-label="التنقل">
   <a href="#home" data-v="home">الرئيسية</a>
-  <a href="#plan" data-v="plan">التقسيمة</a>
+  <a href="#plan" data-v="plan">الإعدادات</a>
   <button id="fab" aria-label="سجّل مصروف">صرفت</button>
   <a href="#log" data-v="log">السجل</a>
-  <button class="nb" id="nCalc">الحاسبة</button>
+  <a href="#stats" data-v="stats">مصاريفي</a>
 </nav>
 </div>
 <div class="back" id="back" hidden></div>
@@ -490,6 +496,7 @@ function renderNow(){
   renderHero(c);renderHome(c);
   if(v==='plan'){renderPlanTop(c);const a=document.activeElement;if(!(a&&a.closest&&a.closest('#plan-body')))renderPlan(c)}
   if(v==='log')renderLog();
+  if(v==='stats')renderStats(c);
   fillDet();applyReveal();
 }
 const tw=new WeakMap(),rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -590,16 +597,11 @@ function renderHero(c){
   if(c.cardNow===null){wk.textContent='—';$('#wCardS').textContent='دوس هنا وظبّطه'}
   else if(c.owe!==null){$('#wCardL').innerHTML='عليك في الكريديت <i class="chev">‹</i>';tween(wk,Math.max(0,c.owe),v=>fmt(v));$('#wCardS').textContent=`متاح ${fmt(c.cardNow)}`+due}
   else{$('#wCardL').innerHTML='متاح في الكريديت <i class="chev">‹</i>';tween(wk,c.cardNow,v=>sfmt(v));$('#wCardS').textContent=due.replace(/^ · /,'')}
-  const lv=$('#live');lv.hidden=!(c.live&&c.cur);
-  if(c.live&&c.cur){const L=c.live,ov=L.canToday<0;
-    $('#lvBig').classList.toggle('neg',ov);
-    tween($('#lvBig'),L.canToday,v=>ov?`زوّدت ${fmt(-v)} ج`:`${fmt(v)} ج`);
-    $('#lvSub').textContent=L.left>=0?`فاضل للعيشة ${fmt(L.left)} من ${fmt(L.budget)} لآخر الشهر`:`صرفت زيادة عن ميزانية العيشة بـ ${fmt(-L.left)} ج`;
-    $('#lvBar').style.width=(L.budget>0?Math.min(100,Math.max(0,L.spent/L.budget*100)):100)+'%'}
+  { const up=S.IN.filter(x=>!x.got).reduce((t,x)=>t+x.amount,0);tween($('#wSav'),S.SV.cash,v=>fmt(v));$('#wSavS').textContent=up?`وجاي ${fmt(up)}`:'' }
   if(c.cashNow===null){wc.textContent='—';$('#wCashS').textContent='كمّل الخطوة اللي تحت الأول';return}
   wc.classList.toggle('neg',c.cashNow<0);
   tween(wc,c.cashNow,v=>`${sfmt(v)}<small>ج</small>`);
-  $('#wCashS').textContent=c.live?'':c.cur&&c.safe!==null?(c.safe>0?`تقدر تصرف ${fmt(c.safe)} ج لآخر الشهر`+(c.daysLeft>1?`، حوالي ${fmt(c.safe/c.daysLeft)} في اليوم`:'')+(c.unpaidCash+c.cardDue?` (بعد التزامات ${fmt(c.unpaidCash+c.cardDue)})`:''):`التزاماتك أكتر من اللي معاك بـ ${fmt(-c.safe)} ج`):'';
+  $('#wCashS').textContent=c.cur&&c.unpaidCash>0?`لسه عليك تدفع ${fmt(c.unpaidCash)} التزامات من دول`:'';if(0)$('#wCashS').textContent=c.cur&&c.safe!==null?(c.safe>0?`تقدر تصرف ${fmt(c.safe)} ج لآخر الشهر`+(c.daysLeft>1?`، حوالي ${fmt(c.safe/c.daysLeft)} في اليوم`:'')+(c.unpaidCash+c.cardDue?` (بعد التزامات ${fmt(c.unpaidCash+c.cardDue)})`:''):`التزاماتك أكتر من اللي معاك بـ ${fmt(-c.safe)} ج`):'';
 
 }
 function renderHome(c){
@@ -619,11 +621,13 @@ function renderHome(c){
   $('#savCard').innerHTML=S.cfg?`<button class="sv" data-d="sav"><span class="svh"><span>مدخراتي</span><i class="chev">‹</i></span><span class="svr">${c.nw!==null?`<span><small>صافي ثروتك</small><b class="num">${sfmt(c.nw)} ج</b></span>`:''}<span><small>مدخرات كاش</small><b class="num">${fmt(S.SV.cash)} ج</b></span><span><small>دهب</small><b class="num">${gT.g?(Math.round(gT.g*100)/100)+' جم':'—'}</b></span>${gT.v?`<span><small>قيمة الدهب تقريبًا</small><b class="num">${fmt(gT.v)} ج</b></span>`:''}</span>${goalH}</button>`:'';
   const TK='<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><polyline points="3,9.5 7.5,14 15,4.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   if(S.cfg&&c.cur){
-    const rowsB=c.bills.slice().sort((a,b)=>(a.paid-b.paid)||((a.day||32)-(b.day||32))).map(b=>{const late=!b.paid&&b.day&&b.day<c.day;
+    const rowsB=c.bills.filter(b=>!b.paid).sort((a,b)=>(a.paid-b.paid)||((a.day||32)-(b.day||32))).map(b=>{const late=!b.paid&&b.day&&b.day<c.day;
       return `<div class="bi${b.paid?' ok':''}"><button class="tick" data-bill="${esc(b.id)}" aria-label="${b.paid?'اتدفع':'دفعته'}">${TK}</button><div><b>${esc(b.name||'التزام')}</b><small class="${late?'late':''}">${b.paid?'اتدفع':late?`متأخر · كان يوم ${b.day}`:b.day?`يوم ${b.day}`:'الشهر ده'}${b.pay==='card'?' · كريديت':''}</small></div><b class="num">${fmt(b.amount)}</b></div>`}).join('');
-    const cardRow=(+S.alloc.cardpay||0)>0||c.payM>0?`<div class="bi${c.cardDue<=0?' ok':''}"><button class="tick" data-cardbill aria-label="سدّدت الكريديت">${TK}</button><div><b>سداد الكريديت</b><small>${c.cardDue<=0?'اتسدّد':S.W.due?`يوم ${S.W.due}`:'الشهر ده'}</small></div><b class="num">${fmt(c.cardDue>0?c.cardDue:c.payM)}</b></div>`:'';
-    $('#bills').innerHTML=rowsB||cardRow?`<div class="bl"><div class="dh2"><h2>التزامات الشهر</h2><span class="num">${c.unpaidCash+c.cardDue?`لسه عليك ${fmt(c.unpaidCash+c.cardDue)}`:'خلّصتها كلها'}</span></div>${cardRow}${rowsB}</div>`:`<div class="note">ضيف التزاماتك الثابتة (إيجار، اشتراكات، جمعية…) من <a href="#plan">التقسيمة</a>، وهتظهر هنا كل شهر تعلّم عليها لما تدفعها.</div>`;
+    const cardRow=c.cardDue>0?`<div class="bi${c.cardDue<=0?' ok':''}"><button class="tick" data-cardbill aria-label="سدّدت الكريديت">${TK}</button><div><b>سداد الكريديت</b><small>${c.cardDue<=0?'اتسدّد':S.W.due?`يوم ${S.W.due}`:'الشهر ده'}</small></div><b class="num">${fmt(c.cardDue>0?c.cardDue:c.payM)}</b></div>`:'';
+    $('#bills').innerHTML=!(rowsB||cardRow)?'':rowsB||cardRow?`<div class="bl"><div class="dh2"><h2>لسه عليك تدفع</h2><span class="num">${fmt(c.bills.filter(b=>!b.paid).reduce((t,b)=>t+b.amount,0)+c.cardDue)} ج</span></div>${cardRow}${rowsB}</div>`:`<div class="note">ضيف التزاماتك الثابتة (إيجار، اشتراكات، جمعية…) من <a href="#plan">التقسيمة</a>، وهتظهر هنا كل شهر تعلّم عليها لما تدفعها.</div>`;
   }else $('#bills').innerHTML='';
+  {const isT=S.day===todayS(),l=S.exp.filter(x=>x.date===S.day&&!x.pre&&!x.bill).map(x=>({...x,k:'expenses'})).sort((a,b)=>(+b.ts||0)-(+a.ts||0)),tot=l.reduce((t,x)=>t+(+x.amount||0),0);
+   $('#today').innerHTML=`<div class="dh2"><h2>${isT?'صرفت النهارده':'صرفت يوم '+esc(dsFmt.format(new Date(S.day)))}</h2><span class="num">${fmt(tot)} ج</span></div>${l.length?l.map(itemRow).join(''):`<p class="empty2">${isT?'لسه ماسجّلتش حاجة النهارده. دوس <b>صرفت</b> تحت.':'مفيش مصاريف اليوم ده.'}</p>`}`}
   $('#planNote').innerHTML=!c.al&&S.al&&!S.W.salary?`<div class="note">لسه ماقسّمتش فلوس الشهر. <a href="#plan">قسّمها</a> عشان تعرف فاضل كام في كل بند.</div>`:'';
   $('#cats').innerHTML=GROUPS.map(([g,label])=>{
     const es=(g==='fix'?[{id:'cardpay',name:'سداد الكريديت',g:'fix',virt:1}]:[]).concat(S.envs.filter(e=>grp(e)===g));if(!es.length)return'';
@@ -639,11 +643,11 @@ function renderPlanTop(c){
 }
 function renderPlan(c){
   const dis=S.al?'':' disabled';
-  $('#plan-body').innerHTML=GROUPS.map(([g,label])=>{
+  $('#plan-body').innerHTML=`<details class="mgr" data-k="alloc"${opened.alloc?' open':''}><summary>تقسيمة يدوي للبنود (اختياري)</summary>`+GROUPS.map(([g,label])=>{
     const es=S.envs.filter(e=>grp(e)===g);if(!es.length)return'';
     const cpRow=g==='fix'?`<label class="pr"><span>سداد الكريديت<small>${c.payM?`سدّدت ${fmt(c.payM)} الشهر ده · `:''}بيتخصم من دخل الشهر</small></span><input inputmode="decimal" data-a="cardpay" value="${S.alloc.cardpay?esc(S.alloc.cardpay):''}" placeholder="" aria-label="سداد الكريديت"${dis}></label>`:'';
     return `<h2>${label}</h2>${cpRow}${es.map(e=>`<label class="pr"><span>${esc(e.name)}${c.by[e.id]?`<small>صرفت ${fmt(c.by[e.id])} الشهر ده</small>`:''}</span><input inputmode="decimal" data-a="${esc(e.id)}" value="${S.alloc[e.id]?esc(S.alloc[e.id]):''}" placeholder="" aria-label="${esc(e.name)}"${dis}></label>`).join('')}`;
-  }).join('')+`<details class="mgr" data-k="env"${opened.env?' open':''}><summary>عدّل البنود</summary>
+  }).join('')+`</details><details class="mgr" data-k="env"${opened.env?' open':''}><summary>عدّل البنود</summary>
   ${S.envs.map(e=>`<div class="mg" data-id="${esc(e.id)}"><input data-n value="${esc(e.name)}" aria-label="اسم البند"><select data-g aria-label="النوع">${GROUPS.map(([g,l])=>`<option value="${g}"${grp(e)===g?' selected':''}>${l}</option>`).join('')}</select><button class="del" data-del aria-label="امسح البند">×</button></div>`).join('')}
   <div class="row"><button class="sec" id="addEnv">+ بند جديد</button></div></details>
   <details class="mgr" data-k="bills"${opened.bills?' open':''}><summary>الالتزامات الثابتة كل شهر</summary>
@@ -790,11 +794,59 @@ $('#keys').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(
 $('#cClose').onclick=closeCalc;
 $('#cUse').onclick=()=>{const v=evalX(cx);if(!(v>0)){toast('النتيجة لازم تبقى أكبر من صفر');return}closeCalc();if(fromSheet){$('#amt').value=String(Math.round(v*100)/100);splitLeftUpd()}else openSheet('exp',null,v)};
 $('#amtCalc').onclick=()=>openCalc(true);
-$('#aCalc').onclick=()=>openCalc(false);$('#nCalc').onclick=()=>openCalc(false);
+$('#aCalc').onclick=()=>openCalc(false);
 
 document.addEventListener('focusin',e=>{const t=e.target;if(t.matches&&t.matches('input[inputmode]')&&t.value)setTimeout(()=>{try{t.select()}catch(err){}},0)});
+
+/* ---------- مصاريفي (analytics) ---------- */
+const PCT={home:6,eat:4,move:4,fun:2,wear:1.5,health:1,gifts:1,learn:0.5,other:1};
+const prevM=m=>{const [y,mo]=m.split('-').map(Number),n=new Date(y,mo-2,1);return `${n.getFullYear()}-${pad(n.getMonth()+1)}`};
+const mShort=m=>mFmt.format(new Date(+m.slice(0,4),+m.slice(5)-1,1)).split(' ')[0];
+function renderStats(c){
+  const el=$('#stats');if(!el)return;
+  const m=S.month,pm=prevM(m),t=todayS(),tm=t.slice(0,7),dim=new Date(c.y,c.mo,0).getDate();
+  const frac=m===tm?(+t.slice(8))/dim:m<tm?1:0,dayN=m===tm?+t.slice(8):dim;
+  const I=S.W.salary>0?S.W.salary:c.inc,isVar=x=>!x.bill&&x.env!=='save'&&!x.pre;
+  const cur=S.exp,last=S.allExp.filter(x=>mOf(x)===pm);
+  const sumBy=(l,f)=>{const o={};for(const x of l)if(f(x))o[x.env]=(o[x.env]||0)+(+x.amount||0);return o};
+  const byAll=sumBy(cur,x=>x.env!=='save'),byVar=sumBy(cur,isVar),lastVar=sumBy(last,isVar),lastSame=sumBy(last.filter(x=>+String(x.date).slice(8)<=dayN),isVar);
+  const bills=S.BL.filter(b=>activeIn(b,m)),fixedTotal=bills.reduce((a,b)=>a+b.amount,0),billBy={};for(const b of bills)billBy[b.env]=(billBy[b.env]||0)+b.amount;
+  const varL=cur.filter(isVar),varSpent=varL.reduce((a,x)=>a+(+x.amount||0),0),varCard=varL.filter(x=>x.pay==='card').reduce((a,x)=>a+(+x.amount||0),0);
+  const tgt=id=>PCT[id]?Math.round(I*PCT[id]/100):0,varTarget=Object.keys(PCT).reduce((a,k)=>a+tgt(k),0);
+  const left=I-fixedTotal-varSpent,proj=frac>0?varSpent/frac:varSpent;
+  if(!I&&!cur.length){el.innerHTML=`<h1>مصاريفي</h1><p class="empty">اكتب مرتبك من الإعدادات، وسجّل مصاريفك، وهنا هتلاقي تحليل الشهر.</p>`;return}
+  const ins=[];
+  if(!varL.length)ins.push('سجّل كل حاجة بتصرفها أول بأول. بعد أسبوع هتبدأ تشوف هنا فلوسك بتروح فين بالظبط.');
+  else{
+    if(m===tm&&frac<1)ins.push(proj<=varTarget?`لو كمّلت بنفس المعدل، هتصرف حوالي <b>${fmt(proj)}</b> الشهر ده على مصاريفك العادية، وده أقل من المفروض (${fmt(varTarget)}). كمّل كده.`:`لو كمّلت بنفس المعدل، هتصرف حوالي <b>${fmt(proj)}</b> الشهر ده، وده أكتر من المفروض (${fmt(varTarget)}) بـ <b>${fmt(proj-varTarget)}</b>.`);
+    const top=Object.entries(byVar).sort((a,b)=>b[1]-a[1])[0];if(top)ins.push(`أكتر بند بتصرف فيه: <b>${esc(envName(top[0]))}</b>، ${Math.round(top[1]/varSpent*100)}% من مصاريفك العادية.`);
+    const lastTot=Object.values(lastSame).reduce((a,b)=>a+b,0);
+    if(lastTot>0){const diff=varSpent-lastTot;ins.push(`لحد يوم ${dayN}، صرفت ${diff>=0?'أكتر':'أقل'} من نفس الفترة في ${esc(mShort(pm))} بـ <b>${fmt(Math.abs(diff))}</b>.`);
+      const up=Object.keys(byVar).map(k=>[k,(byVar[k]||0)-(lastSame[k]||0)]).sort((a,b)=>b[1]-a[1])[0];if(up&&up[1]>200)ins.push(`أكتر بند زاد عن ${esc(mShort(pm))}: <b>${esc(envName(up[0]))}</b> بـ ${fmt(up[1])}.`)}
+    if(varCard>0)ins.push(`صرفت <b>${fmt(varCard)}</b> بالكريديت على مصاريف عادية. دول هيتدفعوا من مرتب الشهر الجاي، فكل ما الرقم ده يقل، هتخرج من دايرة الكريديت أسرع.`);
+  }
+  const preT=cur.filter(x=>x.pre).reduce((a,x)=>a+(+x.amount||0),0);if(preT)ins.push(`فيه ${fmt(preT)} كريديت من قبل ما تبدأ تسجّل، مش داخلين في التحليل ده.`);
+  const savP=I?Math.round(((billBy.gam||0)+(byAll.save||0))/I*100):0;if(savP)ins.push(`بتحوّش حوالي <b>${savP}%</b> من دخلك في الجمعيات، وده رقم كويس جدًا.`);
+  const rowsV=S.envs.filter(e=>e.g!=='fix'&&e.id!=='save'&&(tgt(e.id)||byVar[e.id])).map(e=>{const sp=byVar[e.id]||0,tg=tgt(e.id),pr=frac>0?sp/frac:sp,r=tg?pr/tg:0;
+    const st=!tg?'':sp>tg?'bad':(frac<1&&r>1.15)?'warn':'',lab=!tg?'':sp>tg?'عدّيت':(frac<1&&r>1.15)?'أسرع من المفروض':'ماشي كويس';
+    const lv=lastVar[e.id]||0,ch=lv?Math.round(((frac<1?(lastSame[e.id]||0):lv)?(sp-(frac<1?(lastSame[e.id]||0):lv))/(frac<1?(lastSame[e.id]||lv):lv)*100:0)):null;
+    return {sp,html:`<div class="sr ${st}"><div class="h"><b>${esc(e.name)}${lab?`<span class="chip2">${lab}</span>`:''}</b><b class="num">${fmt(sp)}${tg?` <small style="display:inline">/ ${fmt(tg)}</small>`:''}</b></div><div class="bar"><i style="width:${tg?Math.min(100,sp/tg*100):100}%"></i></div><small>${tg?`المفروض ${PCT[e.id]}% من دخلك`:'ملوش حد'}${I&&sp?` · صرفت ${Math.round(sp/I*1000)/10}%`:''}${ch!==null&&ch!==0&&isFinite(ch)?` · ${ch>0?'↑':'↓'} ${Math.abs(ch)}% عن ${esc(mShort(pm))}`:''}</small></div>`}}).sort((a,b)=>b.sp-a.sp).map(x=>x.html).join('');
+  const rowsF=S.envs.filter(e=>e.g==='fix'&&(billBy[e.id]||byAll[e.id])).map(e=>{const sp=byAll[e.id]||0,tg=billBy[e.id]||0;return `<div class="sr"><div class="h"><b>${esc(e.name)}</b><b class="num">${fmt(sp)}${tg?` <small style="display:inline">/ ${fmt(tg)}</small>`:''}</b></div><div class="bar"><i style="width:${tg?Math.min(100,sp/tg*100):100}%"></i></div><small>${I&&tg?`${Math.round(tg/I*100)}% من دخلك`:''}${tg&&sp>=tg?' · اتدفع':tg?' · لسه':''}</small></div>`}).join('');
+  const days=[];for(let d=1;d<=dim;d++)days.push(0);for(const x of varL){const d=+String(x.date).slice(8);if(d>=1&&d<=dim)days[d-1]+=+x.amount||0}
+  const dt=varTarget/dim,mx=Math.max(dt*1.6,...days,1),W=300,H=110,bw=W/dim;
+  const svg=`<svg class="dch" viewBox="0 0 ${W} ${H+14}" preserveAspectRatio="none" style="direction:ltr">${days.map((v,i)=>`<rect x="${(i*bw+bw*.15).toFixed(1)}" y="${(H-v/mx*H).toFixed(1)}" width="${(bw*.7).toFixed(1)}" height="${(v/mx*H).toFixed(1)}" rx="1.5" fill="${v>dt?'var(--bad)':'var(--main)'}" opacity="${m===tm&&i+1>dayN?.25:1}"/>`).join('')}<line x1="0" x2="${W}" y1="${(H-dt/mx*H).toFixed(1)}" y2="${(H-dt/mx*H).toFixed(1)}" stroke="#d9a02b" stroke-dasharray="4 3" stroke-width="1"/><text x="2" y="${H+12}" font-size="9" fill="currentColor" opacity=".6">1</text><text x="${W-12}" y="${H+12}" font-size="9" fill="currentColor" opacity=".6">${dim}</text></svg>`;
+  const top5=varL.slice().sort((a,b)=>(+b.amount||0)-(+a.amount||0)).slice(0,5).map(x=>`<div class="sr"><div class="h"><span>${esc(x.note||envName(x.env))}<small>${esc(envName(x.env))} · ${esc(dsFmt.format(new Date(x.date)))}${x.pay==='card'?' · كريديت':''}</small></span><b class="num">${fmt(x.amount)}</b></div></div>`).join('');
+  el.innerHTML=`<h1>مصاريفي · ${esc(mFmt.format(new Date(c.y,c.mo-1,1)))}</h1>
+  <div class="st"><div><span>الدخل</span><b class="num">${fmt(I)}</b><small>${S.W.salary?'المرتب':'اللي اتسجّل'}</small></div><div><span>التزامات ثابتة</span><b class="num">${fmt(fixedTotal)}</b><small>${billBy.gam?`منهم ${fmt(billBy.gam)} جمعيات`:I?Math.round(fixedTotal/I*100)+'% من دخلك':''}</small></div>
+  <div><span>مصاريف عادية</span><b class="num">${fmt(varSpent)}</b><small>المفروض ${fmt(varTarget)}${varCard?` · ${fmt(varCard)} كريديت`:''}</small></div><div><span>${left>=0?'فاضل من الدخل':'زيادة عن الدخل'}</span><b class="num">${fmt(Math.abs(left))}</b><small>بعد الثابت والمصاريف</small></div></div>
+  <div class="ins">${ins.map(x=>`<p>• ${x}</p>`).join('')}</div>
+  <div class="box"><h2>كل بند واخد قد إيه</h2><p class="sample" style="margin:0">الرقم الصغير هو المفروض يتصرف في البند ده، محسوب كنسبة من دخلك (${fmt(I)}).</p>${rowsV||'<p class="empty2">لسه مفيش مصاريف.</p>'}</div>
+  <div class="box"><h2>صرفك كل يوم</h2><p class="sample" style="margin:0">الخط الأصفر هو المفروض في اليوم (${fmt(dt)}). الأحمر يوم عدّيت فيه.</p>${svg}</div>
+  ${top5?`<div class="box"><h2>أكبر 5 مصاريف</h2>${top5}</div>`:''}
+  ${rowsF?`<div class="box"><h2>الالتزامات الثابتة</h2>${rowsF}</div>`:''}`;
+}
 /* ---------- privacy blur ---------- */
-const PSEL='#wCash,#wCard,#wCardS,#wCashS,#kDay,#kMon,#lvBig,#lvSub,.ic b,.env .rem,.env .of,.gh span,.amt,.pt b,.ds b,.meq b,.dh span:last-child,.mo summary span,.cb b,.pr small,.svr b,.gp b,.bi .num,.bl .dh2 span';let hidT=null;
+const PSEL='#wCash,#wCard,#wCardS,#wCashS,#wSav,.st b,.sr b,.sr small,.tdy .amt,#kDay,#kMon,#lvBig,#lvSub,.ic b,.env .rem,.env .of,.gh span,.amt,.pt b,.ds b,.meq b,.dh span:last-child,.mo summary span,.cb b,.pr small,.svr b,.gp b,.bi .num,.bl .dh2 span';let hidT=null;
 const UNIT='[data-env],[data-d],.li,.bi,.mo summary,.cb,.pr,.gp,.svr>span,.ds>div,.eqr,.gh,.bl .dh2,.pt>div,#wCashS,#wCardS';
 const REV=new Map();
 const gate=async()=>window.__faceGate?await window.__faceGate():true;
@@ -1000,11 +1052,11 @@ function updMode(){
 }
 
 /* ---------- routing + start ---------- */
-const VIEWS=['home','plan','log'];
+const VIEWS=['home','plan','log','stats'];
 function route(){
   const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'home';
   VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v);document.body.dataset.v=v;
-  if(typeof renderNow==='function'&&v!=='home'){const c=calc();if(v==='plan'){renderPlanTop(c);renderPlan(c)}if(v==='log')renderLog()}
+  if(typeof renderNow==='function'&&v!=='home'){const c=calc();if(v==='plan'){renderPlanTop(c);renderPlan(c)}if(v==='log')renderLog();if(v==='stats')renderStats(c)}
   $$('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
 }
 addEventListener('hashchange',()=>{route();$('#scr').scrollTop=0});
