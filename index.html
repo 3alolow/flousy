@@ -101,7 +101,7 @@ main{background:var(--bg)}
     <p class="hint" id="wCashS"></p>
     <button class="live" data-d="live" id="live" hidden><span class="lbl2">تقدر تصرف النهارده <i class="chev">‹</i></span><b class="num" id="lvBig">—</b><small id="lvSub"></small><span class="bar"><i id="lvBar"></i></span></button>
     <div class="kpis">
-      <button class="kc" data-d="card"><span>متاح في الكريديت <i class="chev">‹</i></span><b class="num" id="wCard">—</b><small id="wCardS"></small></button>
+      <button class="kc" data-d="card"><span id="wCardL">عليك في الكريديت <i class="chev">‹</i></span><b class="num" id="wCard">—</b><small id="wCardS"></small></button>
       <button data-d="day"><span><em id="kDayL">صرفت النهارده</em> <i class="chev">‹</i></span><b class="num" id="kDay">0</b></button>
       <button data-d="month"><span>صرفت الشهر ده <i class="chev">‹</i></span><b class="num" id="kMon">0</b></button>
     </div>
@@ -199,7 +199,7 @@ main{background:var(--bg)}
   <h2>النسخة الأونلاين</h2>
   <div id="cloud" class="cl"><p class="sample">بيحمّل…</p></div>
   <h2>نسخة احتياطية يدوي</h2>
-  <p class="sample">إصدار الأبلكيشن: 31 · بياناتك محفوظة على الموبايل ده بس. خد نسخة كل فترة عشان لو غيّرت الموبايل أو مسحت المتصفح.</p>
+  <p class="sample">إصدار الأبلكيشن: 32 · بياناتك محفوظة على الموبايل ده بس. خد نسخة كل فترة عشان لو غيّرت الموبايل أو مسحت المتصفح.</p>
   <div class="row"><button class="sec" id="cpy">انسخ نسخة احتياطية</button><button class="sec" id="pst">رجّع من نسخة</button><button class="sec" id="exp">نزّلها كملف</button><label class="sec" style="display:inline-flex;align-items:center;cursor:pointer">رجّع من ملف<input type="file" id="imp" accept=".json,application/json" hidden></label></div>
   <div id="pstBox" hidden><textarea id="pstTxt" rows="4" style="width:100%;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);color:var(--ink);direction:ltr" placeholder="الصق النسخة هنا"></textarea><div class="row"><button class="pri" id="pstGo">رجّع البيانات</button></div></div>
 </section>
@@ -542,7 +542,9 @@ function fillDet(){
   }else if(detKind==='card'){
     T.textContent='الكريديت كارد';
     const l=S.exp.filter(x=>x.pay==='card');
-    B.innerHTML=`<div class="ds"><div><span>المتاح</span><b class="num">${c.cardNow===null?'—':sfmt(c.cardNow)}</b></div>${c.owe!==null?`<div><span>عليك للبنك</span><b class="num">${fmt(Math.max(0,c.owe))}</b></div>`:''}<div><span>صرفت بيه الشهر ده</span><b class="num">${fmt(c.cardM)}</b></div><div><span>سدّدت الشهر ده</span><b class="num">${fmt(c.payM)}</b></div></div>
+    B.innerHTML=`<div class="meq" style="padding:12px 14px;margin-bottom:12px"><b style="display:block;margin-bottom:6px">الرقم مش زي البنك؟</b><p class="sample" style="margin:0 0 8px">افتح أبلكيشن البنك واكتب هنا "عليك كام"، وهو يتظبط.</p><div class="row"><input class="fin" id="owIn" inputmode="decimal" placeholder="البنك بيقول عليا…" style="flex:1"><button class="pri" id="owGo">ظبّط</button></div>${S.W.limit?'':`<input class="fin" id="owLim" inputmode="decimal" placeholder="حد الكارت (مرة واحدة بس)" style="margin-top:8px">`}</div>
+    <p class="sample">إزاي بيشتغل: لما تصرف بالكريديت، اللي عليك بيزيد. لما تسدّد، بيقل. واللي بتصرفه بالكريديت بيتخصم من "تقدر تصرف النهارده" على طول، عشان هيتدفع من مرتب الشهر الجاي.</p>
+    <div class="ds"><div><span>المتاح</span><b class="num">${c.cardNow===null?'—':sfmt(c.cardNow)}</b></div>${c.owe!==null?`<div><span>عليك للبنك</span><b class="num">${fmt(Math.max(0,c.owe))}</b></div>`:''}<div><span>صرفت بيه الشهر ده</span><b class="num">${fmt(c.cardM)}</b></div><div><span>سدّدت الشهر ده</span><b class="num">${fmt(c.payM)}</b></div></div>
     <div class="row"><button class="pri" data-go="cardexp">صرفت بالكريديت</button><button class="sec" data-go="pay">سدّدت</button></div>
     <p class="dsec">مصاريف الكريديت في ${esc(mName)}</p>${l.length?rowsOf(l,'expenses'):'<p class="empty2">مفيش.</p>'}
     ${S.pay.length?`<p class="dsec">التسديدات</p>${rowsOf(S.pay,'cardpay')}`:''}`;
@@ -580,7 +582,9 @@ function renderHero(c){
   tween($('#kDay'),c.daySp,v=>fmt(v));tween($('#kMon'),c.spent,v=>fmt(v));
   const wc=$('#wCash'),wk=$('#wCard');
   let due='';if(S.W.due&&c.cur){const l=S.W.due-c.day;due=l>0?` · السداد بعد ${l} يوم`:l===0?' · النهارده آخر يوم':''}
-  if(c.cardNow===null){wk.textContent='—';$('#wCardS').textContent='اكتب المتاح من التقسيمة'}else{tween(wk,c.cardNow,v=>sfmt(v));$('#wCardS').textContent=(c.owe!==null?`عليك ${fmt(Math.max(0,c.owe))}`:'')+due}
+  if(c.cardNow===null){wk.textContent='—';$('#wCardS').textContent='دوس هنا وظبّطه'}
+  else if(c.owe!==null){$('#wCardL').innerHTML='عليك في الكريديت <i class="chev">‹</i>';tween(wk,Math.max(0,c.owe),v=>fmt(v));$('#wCardS').textContent=`متاح ${fmt(c.cardNow)}`+due}
+  else{$('#wCardL').innerHTML='متاح في الكريديت <i class="chev">‹</i>';tween(wk,c.cardNow,v=>sfmt(v));$('#wCardS').textContent=due.replace(/^ · /,'')}
   const lv=$('#live');lv.hidden=!(c.live&&c.cur);
   if(c.live&&c.cur){const L=c.live,ov=L.canToday<0;
     $('#lvBig').classList.toggle('neg',ov);
@@ -882,6 +886,12 @@ $('#setup').addEventListener('click',e=>{
   const tmm=todayS().slice(0,7);S.W={...S.W,carry:carry-flowOf(tmm).net,carryMonth:tmm};
   if($('#sCard')){const card=evalX($('#sCard').value);if(!isNaN(card))S.W={...S.W,card,limit:evalX($('#sLim').value)||0,start:todayS(),startTs:Date.now()}}
   $('#setup').innerHTML='';saveCfg(true);render();toast('تمام! كده كل حاجة بتتخصم من فلوس الشهر');
+});
+$('#detB').addEventListener('click',e=>{
+  if(!e.target.closest('#owGo'))return;if(!S.cfg){toast('استنى ثانية');return}
+  const v=evalX($('#owIn').value);if(isNaN(v)||v<0){toast('اكتب الرقم اللي في البنك');$('#owIn').focus();return}
+  const lim=S.W.limit||evalX(($('#owLim')||{}).value);if(!(lim>0)){toast('اكتب حد الكارت مرة واحدة');$('#owLim')&&$('#owLim').focus();return}
+  S.W={...S.W,limit:lim,card:lim-v,start:todayS(),startTs:Date.now()};saveCfg(true);$('#owIn').blur();render();fillDet();toast(`تمام، عليك ${fmt(v)} زي البنك`);
 });
 $('#incoming').addEventListener('click',e=>{
   const b=e.target.closest('[data-got]');if(!b||!S.cfg)return;const x=S.IN.find(i=>i.id===b.dataset.got);if(!x||x.got)return;
