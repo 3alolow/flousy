@@ -194,12 +194,17 @@ main{background:var(--bg)}
   <div class="pt" id="planTop"></div>
   <div class="row"><button class="sec" id="copyPrev">انسخ تقسيمة الشهر اللي فات</button></div>
   <div id="plan-body"></div>
+  <h2>كود إعداد من Claude</h2>
+  <div class="cl"><p class="sample">انسخ الكود من الشات، ودوس الزرار ده.</p>
+  <button class="pri" id="suPaste" style="width:100%">الصق الكود</button>
+  <textarea class="fin" id="suCode" rows="2" style="direction:ltr;font-size:12px;margin-top:8px" placeholder="أو الصقه هنا بإيدك"></textarea>
+  <div id="suPrev"></div><div class="row"><button class="sec" id="suRead">اقرا الكود</button></div></div>
   <h2>القفل بـ Face ID</h2>
   <div id="lockSet" class="cl"></div>
   <h2>النسخة الأونلاين</h2>
   <div id="cloud" class="cl"><p class="sample">بيحمّل…</p></div>
   <h2>نسخة احتياطية يدوي</h2>
-  <p class="sample">إصدار الأبلكيشن: 33 · بياناتك محفوظة على الموبايل ده بس. خد نسخة كل فترة عشان لو غيّرت الموبايل أو مسحت المتصفح.</p>
+  <p class="sample">إصدار الأبلكيشن: 34 · بياناتك محفوظة على الموبايل ده بس. خد نسخة كل فترة عشان لو غيّرت الموبايل أو مسحت المتصفح.</p>
   <div class="row"><button class="sec" id="cpy">انسخ نسخة احتياطية</button><button class="sec" id="pst">رجّع من نسخة</button><button class="sec" id="exp">نزّلها كملف</button><label class="sec" style="display:inline-flex;align-items:center;cursor:pointer">رجّع من ملف<input type="file" id="imp" accept=".json,application/json" hidden></label></div>
   <div id="pstBox" hidden><textarea id="pstTxt" rows="4" style="width:100%;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);color:var(--ink);direction:ltr" placeholder="الصق النسخة هنا"></textarea><div class="row"><button class="pri" id="pstGo">رجّع البيانات</button></div></div>
 </section>
@@ -651,11 +656,7 @@ function renderPlan(c){
   <label class="pr"><span>معايا كام دلوقتي<small>لو الرقم مش مظبوط اكتب الصح</small></span><input data-w="cash" inputmode="decimal" value="${c.cashNow===null?'':Math.round(c.cashNow)}" placeholder=""></label>
   <label class="pr"><span>المتاح في الكريديت دلوقتي</span><input data-w="card" inputmode="decimal" value="${c.cardNow===null?'':Math.round(c.cardNow)}" placeholder=""></label>
   <label class="pr"><span>حد الكريديت<small>اختياري</small></span><input data-w="limit" inputmode="decimal" value="${S.W.limit||''}" placeholder=""></label>
-  <label class="pr"><span>يوم السداد كل شهر<small>اختياري، من 1 لـ 31</small></span><input data-w="due" inputmode="numeric" value="${S.W.due||''}" placeholder=""></label></details>
-  <details class="mgr" data-k="code"${opened.code?' open':''}><summary>كود إعداد من Claude</summary>
-  <p class="sample">لو Claude بعتلك كود يظبط أرقامك الثابتة، الصقه هنا.</p>
-  <textarea class="fin" id="suCode" rows="3" style="direction:ltr;font-size:12px" placeholder="FLOUSY1:..."></textarea>
-  <div id="suPrev"></div><div class="row"><button class="sec" id="suRead">اقرا الكود</button></div></details>`;
+  <label class="pr"><span>يوم السداد كل شهر<small>اختياري، من 1 لـ 31</small></span><input data-w="due" inputmode="numeric" value="${S.W.due||''}" placeholder=""></label></details>`;
 }
 function itemRow(x){
   const isI=x.k==='income',cp=x.k==='cardpay',title=x.note||(isI?(x.source||'دخل'):cp?'تسديد الكريديت':envName(x.env));
@@ -900,7 +901,8 @@ $('#incoming').addEventListener('click',e=>{
 let SU=null;
 function readCode(t){t=String(t||'').trim();const i=t.indexOf('FLOUSY1:');if(i<0)return null;try{const b=atob(t.slice(i+8).replace(/[^A-Za-z0-9+/=]/g,''));const o=JSON.parse(new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0))));return o&&o.v===1?o:null}catch(e){return null}}
 document.addEventListener('click',async e=>{
-  if(e.target.closest('#suRead')){
+  if(e.target.closest('#suPaste')){try{const t=await navigator.clipboard.readText();$('#suCode').value=t}catch(err){toast('الصق الكود بإيدك في المربع');$('#suCode').focus();return}}
+  if(e.target.closest('#suRead,#suPaste')){
     SU=readCode($('#suCode').value);if(!SU){$('#suPrev').innerHTML='<p class="sample">الكود ده مش مظبوط. انسخه تاني كله من الشات.</p>';return}
     const L=[];if(SU.salary)L.push(`المرتب: ${fmt(SU.salary)}`);if(SU.bills)L.push(`الالتزامات الثابتة: ${SU.bills.map(b=>`${esc(b.name)} ${fmt(b.amount)}`).join('، ')} (بدل اللي موجودين)`);
     if(SU.incoming)L.push(`فلوس جاية: ${SU.incoming.map(x=>`${esc(x.name)} ${fmt(x.amount)}`).join('، ')}`);if(SU.goal)L.push(SU.goal.amount>0?`هدف ${esc(SU.goal.name)}: ${fmt(SU.goal.amount)}`:`فلوس الجمعيات تتحط في: ${esc(SU.goal.name)}`);
