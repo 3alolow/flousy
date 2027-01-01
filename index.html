@@ -135,7 +135,7 @@ button,.tile,.chip,.stlink{transition:transform .12s ease,background-color .2s,o
     <button class="mbar" data-d="month" id="mbar"><span class="mt"><span id="mbL">متاح للمصاريف</span><b class="num" id="mbV">—</b></span><span class="mtr"><i id="mbI"></i></span><small class="mbs" id="mbS"></small></button>
     <div class="kpis">
       <button class="chipC" data-d="card"><span id="wCardL">كريديت عليك</span><b class="num" id="wCard">—</b><small id="wCardS"></small></button>
-      <button class="chipG" data-d="sav"><span>فلوس الجواز</span><b class="num" id="wSav">—</b><small id="wSavS"></small></button>
+      <button class="chipG" data-d="sav"><span>مدخرات</span><b class="num" id="wSav">—</b><small id="wSavS" hidden></small></button>
       <span hidden><em id="kDayL"></em><b id="kDay"></b><b id="kMon"></b><button id="aInc"></button><button id="aPay"></button><button id="aCalc"></button></span>
     </div>
   </div>
@@ -233,7 +233,7 @@ button,.tile,.chip,.stlink{transition:transform .12s ease,background-color .2s,o
   <h2>النسخة الأونلاين</h2>
   <div id="cloud" class="cl"><p class="sample">بيحمّل…</p></div>
   <h2>نسخة احتياطية يدوي</h2>
-  <p class="sample">إصدار الأبلكيشن: 50 · بياناتك محفوظة على الموبايل ده بس. خد نسخة كل فترة عشان لو غيّرت الموبايل أو مسحت المتصفح.</p>
+  <p class="sample">إصدار الأبلكيشن: 51 · بياناتك محفوظة على الموبايل ده بس. خد نسخة كل فترة عشان لو غيّرت الموبايل أو مسحت المتصفح.</p>
   <div class="row"><button class="sec" id="cpy">انسخ نسخة احتياطية</button><button class="sec" id="pst">رجّع من نسخة</button><button class="sec" id="exp">نزّلها كملف</button><label class="sec" style="display:inline-flex;align-items:center;cursor:pointer">رجّع من ملف<input type="file" id="imp" accept=".json,application/json" hidden></label></div>
   <div id="pstBox" hidden><textarea id="pstTxt" rows="4" style="width:100%;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);color:var(--ink);direction:ltr" placeholder="الصق النسخة هنا"></textarea><div class="row"><button class="pri" id="pstGo">رجّع البيانات</button></div></div>
 </section>
@@ -608,7 +608,7 @@ function fillDet(){
     <p class="dsec">مصاريف الكريديت في ${esc(mName)}</p>${l.length?rowsOf(l,'expenses'):'<p class="empty2">مفيش.</p>'}
     ${S.pay.length?`<p class="dsec">التسديدات</p>${rowsOf(S.pay,'cardpay')}`:''}`;
   }else if(detKind==='sav'){
-    const gT=goldTot(),nm=S.SV.goalName||'مدخراتي',up=S.IN.filter(x=>!x.got).sort((a,b)=>a.month.localeCompare(b.month));T.textContent=nm;
+    const gT=goldTot(),nm='مدخرات',up=S.IN.filter(x=>!x.got).sort((a,b)=>a.month.localeCompare(b.month));T.textContent=nm;
     B.innerHTML=`<div class="svh2"><span>${esc(nm)}</span><b class="num">${fmt(S.SV.cash)} ج</b>${gT.v?`<small>+ دهب ≈ ${fmt(gT.v)} · الإجمالي ≈ ${fmt(S.SV.cash+gT.v)}</small>`:''}${S.SV.goal>0?`<i class="gbar2"><i style="width:${Math.min(100,S.SV.cash/S.SV.goal*100)}%"></i></i><small>من هدف ${fmt(S.SV.goal)}</small>`:''}</div>
     ${up.length?`<div class="box"><h2>جاي من الجمعيات</h2>${up.map(x=>`<div class="srow"><div class="h"><b class="nm">${esc(x.name)}</b><b class="num">${fmt(x.amount)}</b></div><small>${esc(mFmt.format(new Date(+x.month.slice(0,4),+x.month.slice(5)-1,1)))}</small></div>`).join('')}</div>`:''}
     <div class="box"><h2>حطيت أو سحبت</h2><p class="sample" style="margin:0 0 8px">بيتخصم من الكاش لما تحط، وبيرجع له لما تسحب.</p>
@@ -650,7 +650,7 @@ function renderHero(c){
       $('#mbL').textContent=av>=0?'متاح للمصاريف':'عدّيت المتاح بـ';$('#mbV').textContent=fmt(Math.abs(av))+' ج';
       $('#mbS').textContent=`صرفت ${fmt(mv.spent)} الشهر ده`+(salP?' · بعد ما المرتب ينزل':'')+(unpaid?` · بعد التزامات${cardP?' وسداد الكريديت':''} ${fmt(unpaid)}`:'')+(av>0&&c.daysLeft>1?` · حوالي ${fmt(av/c.daysLeft)} في اليوم`:'');
       $('#mbI').style.width=(tot>0?Math.min(100,mv.spent/tot*100):100)+'%';mb.classList.toggle('over',av<0)} }
-  { const up=S.IN.filter(x=>!x.got).reduce((t,x)=>t+x.amount,0);tween($('#wSav'),S.SV.cash,v=>fmt(v));const gv=goldTot().v;$('#wSavS').textContent=[gv?`+ دهب ≈ ${fmt(gv)}`:'',up?`جاي ${fmt(up)}`:''].filter(Boolean).join(' · ') }
+  { tween($('#wSav'),S.SV.cash,v=>fmt(v)) }
   if(c.cashNow===null){wc.textContent='—';$('#wCashS').textContent='كمّل الخطوة اللي تحت الأول';return}
   wc.classList.toggle('neg',c.cashNow<0);
   tween(wc,c.cashNow,v=>`${sfmt(v)}<small>ج</small>`);
@@ -669,9 +669,9 @@ function renderHome(c){
   const gT=goldTot(),tm=todayS().slice(0,7);
   const due=S.cfg?S.IN.filter(x=>!x.got&&x.month<=tm):[];
   const salDue=S.cfg&&S.W.salary>0&&S.W.salaryDay>0&&S.month===tm&&+todayS().slice(8)>=S.W.salaryDay&&!S.inc.some(x=>x.source==='مرتب')&&!S.PN.includes('sal-'+tm);
-  $('#incoming').innerHTML=(salDue?`<div class="ic"><div><b class="num">نزل المرتب؟ · ${fmt(S.W.salary)} ج</b><small>دوس لما ينزل عشان يتسجّل</small></div><button class="pri" data-sal="1">نزل</button></div>`:'')+due.map(x=>`<div class="ic"><div><b class="num">${esc(x.name||'فلوس جاية')} · ${fmt(x.amount)} ج</b><small>قبضتها؟ هتتحط في ${esc(S.SV.goalName||'المدخرات')}، مش في فلوس الشهر</small></div><button class="pri" data-got="${esc(x.id)}">قبضت</button></div>`).join('');
+  $('#incoming').innerHTML=(salDue?`<div class="ic"><div><b class="num">نزل المرتب؟ · ${fmt(S.W.salary)} ج</b><small>دوس لما ينزل عشان يتسجّل</small></div><button class="pri" data-sal="1">نزل</button></div>`:'')+due.map(x=>`<div class="ic"><div><b class="num">${esc(x.name||'فلوس جاية')} · ${fmt(x.amount)} ج</b><small>قبضتها؟ هتتحط في المدخرات، مش في فلوس الشهر</small></div><button class="pri" data-got="${esc(x.id)}">قبضت</button></div>`).join('');
   const up=S.IN.filter(x=>!x.got&&x.month>tm).sort((a,b)=>a.month.localeCompare(b.month));
-  const goalH=S.cfg&&(S.SV.goal>0||S.SV.goalName)?`<span class="goal">${S.SV.goal>0?`<span>${esc(S.SV.goalName||'الهدف')}: ${fmt(S.SV.cash)} من ${fmt(S.SV.goal)} ج</span><span class="gbar"><i style="width:${Math.min(100,S.SV.cash/S.SV.goal*100)}%"></i></span>`:''}${up.length?`<span>جاي: ${up.map(x=>`${fmt(x.amount)} ${esc(mFmt.format(new Date(+x.month.slice(0,4),+x.month.slice(5)-1,1)).split(' ')[0])}`).join(' · ')}</span>`:''}</span>`:'';
+  const goalH=S.cfg&&(S.SV.goal>0||S.SV.goalName)?`<span class="goal">${S.SV.goal>0?`<span>${'الهدف'}: ${fmt(S.SV.cash)} من ${fmt(S.SV.goal)} ج</span><span class="gbar"><i style="width:${Math.min(100,S.SV.cash/S.SV.goal*100)}%"></i></span>`:''}${up.length?`<span>جاي: ${up.map(x=>`${fmt(x.amount)} ${esc(mFmt.format(new Date(+x.month.slice(0,4),+x.month.slice(5)-1,1)).split(' ')[0])}`).join(' · ')}</span>`:''}</span>`:'';
   $('#savCard').innerHTML=S.cfg?`<button class="sv" data-d="sav"><span class="svh"><span>مدخراتي</span><i class="chev">‹</i></span><span class="svr">${c.nw!==null?`<span><small>صافي ثروتك</small><b class="num">${sfmt(c.nw)} ج</b></span>`:''}<span><small>مدخرات كاش</small><b class="num">${fmt(S.SV.cash)} ج</b></span><span><small>دهب</small><b class="num">${gT.g?(Math.round(gT.g*100)/100)+' جم':'—'}</b></span>${gT.v?`<span><small>قيمة الدهب تقريبًا</small><b class="num">${fmt(gT.v)} ج</b></span>`:''}</span>${goalH}</button>`:'';
   const TK='<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><polyline points="3,9.5 7.5,14 15,4.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   if(S.cfg&&c.cur){
@@ -1036,7 +1036,7 @@ $('#detB').addEventListener('click',e=>{
 $('#incoming').addEventListener('click',async e=>{
   if(e.target.closest('[data-sal]')){const t=todayS();try{await store.add('income',{id:nid(),amount:S.W.salary,source:'مرتب',note:'المرتب',date:t,month:t.slice(0,7),ts:Date.now()});toast('المرتب اتسجّل')}catch(err){toast('ماتسجّلش، جرّب تاني')}return}
   const b=e.target.closest('[data-got]');if(!b||!S.cfg)return;const x=S.IN.find(i=>i.id===b.dataset.got);if(!x||x.got)return;
-  x.got=true;S.SV.cash+=x.amount;saveCfg(true);render();toast(`${S.SV.goalName||'المدخرات'} بقت ${fmt(S.SV.cash)} ج`,()=>{x.got=false;S.SV.cash-=x.amount;saveCfg(true);render()});
+  x.got=true;S.SV.cash+=x.amount;saveCfg(true);render();toast(`المدخرات بقت ${fmt(S.SV.cash)} ج`,()=>{x.got=false;S.SV.cash-=x.amount;saveCfg(true);render()});
 });
 let SU=null;
 async function readCode2(t){t=String(t||'').replace(/[^A-Za-z0-9+/=]/g,'');const i=t.indexOf('H4sI');if(i<0){const j=t.indexOf('eyJ');return j<0?null:readCode('FLOUSY1:'+t.slice(j))}try{const b=atob(t.slice(i));const u=Uint8Array.from(b,c=>c.charCodeAt(0));const out=await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text();const o=JSON.parse(out);return o&&o.v===1?o:null}catch(e){return null}}
