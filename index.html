@@ -218,7 +218,7 @@ main{background:var(--bg)}
   <h2>النسخة الأونلاين</h2>
   <div id="cloud" class="cl"><p class="sample">بيحمّل…</p></div>
   <h2>نسخة احتياطية يدوي</h2>
-  <p class="sample">إصدار الأبلكيشن: 38 · بياناتك محفوظة على الموبايل ده بس. خد نسخة كل فترة عشان لو غيّرت الموبايل أو مسحت المتصفح.</p>
+  <p class="sample">إصدار الأبلكيشن: 39 · بياناتك محفوظة على الموبايل ده بس. خد نسخة كل فترة عشان لو غيّرت الموبايل أو مسحت المتصفح.</p>
   <div class="row"><button class="sec" id="cpy">انسخ نسخة احتياطية</button><button class="sec" id="pst">رجّع من نسخة</button><button class="sec" id="exp">نزّلها كملف</button><label class="sec" style="display:inline-flex;align-items:center;cursor:pointer">رجّع من ملف<input type="file" id="imp" accept=".json,application/json" hidden></label></div>
   <div id="pstBox" hidden><textarea id="pstTxt" rows="4" style="width:100%;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);color:var(--ink);direction:ltr" placeholder="الصق النسخة هنا"></textarea><div class="row"><button class="pri" id="pstGo">رجّع البيانات</button></div></div>
 </section>
@@ -987,11 +987,12 @@ $('#incoming').addEventListener('click',e=>{
   x.got=true;S.SV.cash+=x.amount;saveCfg(true);render();toast(`${S.SV.goalName||'المدخرات'} بقت ${fmt(S.SV.cash)} ج`,()=>{x.got=false;S.SV.cash-=x.amount;saveCfg(true);render()});
 });
 let SU=null;
+async function readCode2(t){t=String(t||'').trim();const i=t.indexOf('FLOUSY2:');if(i<0)return readCode(t);try{const b=atob(t.slice(i+8).replace(/[^A-Za-z0-9+/=]/g,''));const u=Uint8Array.from(b,c=>c.charCodeAt(0));const out=await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text();const o=JSON.parse(out);return o&&o.v===1?o:null}catch(e){return null}}
 function readCode(t){t=String(t||'').trim();const i=t.indexOf('FLOUSY1:');if(i<0)return null;try{const b=atob(t.slice(i+8).replace(/[^A-Za-z0-9+/=]/g,''));const o=JSON.parse(new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0))));return o&&o.v===1?o:null}catch(e){return null}}
 document.addEventListener('click',async e=>{
   if(e.target.closest('#suPaste')){try{const t=await navigator.clipboard.readText();$('#suCode').value=t}catch(err){toast('الصق الكود بإيدك في المربع');$('#suCode').focus();return}}
   if(e.target.closest('#suRead,#suPaste')){
-    SU=readCode($('#suCode').value);if(!SU){$('#suPrev').innerHTML='<p class="sample">الكود ده مش مظبوط. انسخه تاني كله من الشات.</p>';return}
+    const raw=$('#suCode').value;SU=await readCode2(raw);if(!SU){const L=raw.replace(/\s/g,'').length;$('#suPrev').innerHTML=`<p class="sample">الكود ده مش مظبوط (اتلزق ${L} حرف${/FLOUSY/.test(raw)?'':'، ومش لاقي أوله FLOUSY'}). في الشات دوس زرار النسخ اللي فوق مربع الكود، بدل ما تحدد الكلام بإيدك.</p>`;return}
     const L=[];if(SU.salary)L.push(`المرتب: ${fmt(SU.salary)}`);if(SU.bills)L.push(`الالتزامات الثابتة: ${SU.bills.map(b=>`${esc(b.name)} ${fmt(b.amount)}`).join('، ')} (بدل اللي موجودين)`);
     if(SU.incoming)L.push(`فلوس جاية: ${SU.incoming.map(x=>`${esc(x.name)} ${fmt(x.amount)}`).join('، ')}`);if(SU.goal)L.push(SU.goal.amount>0?`هدف ${esc(SU.goal.name)}: ${fmt(SU.goal.amount)}`:`فلوس الجمعيات تتحط في: ${esc(SU.goal.name)}`);
     if(SU.wallet){if(SU.wallet.cash!=null)L.push(`معاك دلوقتي: ${fmt(SU.wallet.cash)}`);if(SU.wallet.card!=null)L.push(`المتاح في الكريديت: ${fmt(SU.wallet.card)}`)}
