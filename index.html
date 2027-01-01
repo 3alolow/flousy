@@ -70,6 +70,7 @@ main{background:var(--bg)}
 .lbl{margin:14px 0 0;opacity:.75;font-size:14px}
 .big{margin:0;font-size:clamp(40px,12vw,62px);font-weight:700;line-height:1.05}.big small{font-size:.36em;font-weight:500;opacity:.7;margin-inline-start:6px}.big.neg{color:#ff9d93}
 .hint{margin:6px 0 0;color:#ffd48a;font-size:14px;min-height:1.4em}.hint:empty{display:none}
+.sleft{font-size:13px;padding:4px 10px;border-radius:999px;background:var(--card);color:var(--mute)}.sleft.ok{color:var(--main)}.sleft.bad{color:var(--bad)}
 button,.tile,.chip,.stlink{transition:transform .12s ease,background-color .2s,opacity .2s}button:active,.tile:active,.chip:active,.stlink:active{transform:scale(.96)}
 .svh2{display:grid;gap:4px;background:#faeeda;color:#633806;border-radius:18px;padding:16px}.svh2 span,.svh2 small{color:#854f0b;font-size:13px}.svh2 b{font-size:32px;line-height:1.15}
 .gbar2{display:block;height:7px;border-radius:9px;background:#fac775;overflow:hidden;margin-top:6px}.gbar2 i{display:block;height:100%;background:#854f0b;border-radius:9px}
@@ -232,7 +233,7 @@ button,.tile,.chip,.stlink{transition:transform .12s ease,background-color .2s,o
   <h2>النسخة الأونلاين</h2>
   <div id="cloud" class="cl"><p class="sample">بيحمّل…</p></div>
   <h2>نسخة احتياطية يدوي</h2>
-  <p class="sample">إصدار الأبلكيشن: 47 · بياناتك محفوظة على الموبايل ده بس. خد نسخة كل فترة عشان لو غيّرت الموبايل أو مسحت المتصفح.</p>
+  <p class="sample">إصدار الأبلكيشن: 48 · بياناتك محفوظة على الموبايل ده بس. خد نسخة كل فترة عشان لو غيّرت الموبايل أو مسحت المتصفح.</p>
   <div class="row"><button class="sec" id="cpy">انسخ نسخة احتياطية</button><button class="sec" id="pst">رجّع من نسخة</button><button class="sec" id="exp">نزّلها كملف</button><label class="sec" style="display:inline-flex;align-items:center;cursor:pointer">رجّع من ملف<input type="file" id="imp" accept=".json,application/json" hidden></label></div>
   <div id="pstBox" hidden><textarea id="pstTxt" rows="4" style="width:100%;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);color:var(--ink);direction:ltr" placeholder="الصق النسخة هنا"></textarea><div class="row"><button class="pri" id="pstGo">رجّع البيانات</button></div></div>
 </section>
@@ -290,8 +291,8 @@ html,body{overscroll-behavior:none}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}.seg .chip{min-height:42px}
 .seg .chip[data-p=card][aria-pressed=true]{background:#1f2733;border-color:#1f2733}
 .link{background:none;border:0;color:var(--main);font-weight:600;min-height:34px;padding:0;text-align:start;justify-self:start;font-size:14px}
-.sr{display:grid;grid-template-columns:minmax(0,1fr) 110px 40px;gap:6px;margin-bottom:6px}
-.sr select,.sr input{min-height:42px;font-size:16px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);width:100%}.sr input{direction:ltr;text-align:left}.sr .del{width:40px;height:42px}
+.sr{display:grid;grid-template-columns:34px minmax(0,1fr) 96px 40px;gap:6px;align-items:center;margin-bottom:8px;background:var(--card);border-radius:14px;padding:6px}
+.sr select,.sr input{min-height:42px;font-size:16px;padding:6px 10px;border:0;border-radius:10px;background:var(--bg);width:100%;min-width:0}.sr input{direction:ltr;text-align:left}.sr .del{width:40px;height:42px}
 .cd{background:var(--card);border-radius:14px;padding:12px 14px;direction:ltr;text-align:right;min-height:88px;display:grid;align-content:end}
 .cd small{color:var(--mute);font-size:16px;min-height:1.4em;overflow-wrap:anywhere}.cd b{font-size:36px;line-height:1.1;overflow-wrap:anywhere}
 .keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;direction:ltr}
@@ -318,10 +319,10 @@ html,body{overscroll-behavior:none}
   <div class="seg" id="payWay"></div>
   <p class="fl" id="catL">على أنهي بند؟</p>
   <div class="chips" id="chips"></div>
-  <button type="button" class="link" id="moreBtn">+ تعليق أو تاريخ تاني</button>
-  <div id="more" hidden style="display:grid;gap:10px">
   <button type="button" class="link" id="splitBtn"></button>
   <div id="split" hidden><div id="splitRows"></div><div class="row" style="margin:0;align-items:center"><button type="button" class="sec" id="addRow">+ بند تاني</button><span id="splitLeft" class="sample" style="margin:0"></span></div></div>
+  <button type="button" class="link" id="moreBtn">+ تعليق أو تاريخ تاني</button>
+  <div id="more" hidden style="display:grid;gap:10px">
   <input id="note" maxlength="80" placeholder="تعليق (اختياري)" aria-label="تعليق">
   <input id="date" type="date" aria-label="التاريخ">
   </div>
@@ -524,6 +525,7 @@ let autoBusy=false;
 async function runAuto(){
   if(autoBusy||!S.cfg||!store||S.mode==='loading')return;const t=todayS(),tm=t.slice(0,7),d=+t.slice(8);if(S.month!==tm)return;
   const jobs=[];
+  if(S.BL.some(b=>b.env==='bills')){S.BL=S.BL.filter(b=>b.env!=='bills');saveCfg(true);render();return}
   if(tm==='2027-01'){let ch=false;for(const b of S.BL)if(/ChatGPT/.test(b.name)){const k=b.id+'-'+tm;if(!S.AD.includes('fix2-'+k)){S.PN=S.PN.filter(x=>x!==k);S.AD=S.AD.filter(x=>x!=='bill-'+b.id+'-'+tm);S.AD.push('fix2-'+k,'pn-'+k);ch=true}}
   for(const b of S.BL)if(/نت وموبايل/.test(b.name)){const k=b.id+'-'+tm;if(!S.PN.includes(k)&&!S.AD.includes('pn-'+k)){S.PN.push(k);S.AD.push('pn-'+k,'bill-'+b.id+'-'+tm);ch=true}}if(ch){saveCfg(true);render();return}}
   if(false){const k='sal-'+tm;if(!S.AD.includes(k)&&!S.allInc.some(x=>mOf(x)===tm&&(x.source==='مرتب'||x.ck===k)))jobs.push(['income',{id:nid(),ck:k,amount:S.W.salary,source:'مرتب',note:'المرتب (اتسجّل لوحده)',date:t,month:tm,ts:Date.now()},k]);else if(!S.AD.includes(k))S.AD.push(k)}
@@ -695,7 +697,7 @@ function renderPlan(c){
   const dis=S.al?'':' disabled';
   const I=S.W.salary||0,fx=S.BL.filter(b=>activeIn(b,S.month)).reduce((a,b)=>a+b.amount,0),vs=varIds().reduce((a,k)=>a+Math.round(I*pctOf(k)/100),0),rest=I-fx-vs;
   $('#plan-body').innerHTML=(I?`<div class="box"><h2>خطتي من المرتب (${fmt(I)})</h2><div class="psum"><div><span>ثابت</span><b class="num">${fmt(fx)}</b></div><div><span>مصاريف</span><b class="num" id="psV">${fmt(vs)}</b></div><div><span>يفضل</span><b class="num" id="psR">${fmt(rest)}</b></div></div><p class="sample" style="margin:0">حرّك الشريط عشان تحدد كل بند ياخد كام.</p>
-  ${S.envs.filter(e=>e.g!=='fix'&&e.id!=='save').map(e=>`<div class="pls"><div class="h"><span>${ENV_IC[e.id]||'🧾'} ${esc(e.name)}</span><b class="num" data-pv="${esc(e.id)}">${fmt(Math.round(I*pctOf(e.id)/100))} · ${pctOf(e.id)}%</b></div><input type="range" min="0" max="15" step="0.5" value="${pctOf(e.id)}" data-pct="${esc(e.id)}" aria-label="${esc(e.name)}"></div>`).join('')}
+  ${S.envs.filter(isVarEnv).map(e=>`<div class="pls"><div class="h"><span>${ENV_IC[e.id]||'🧾'} ${esc(e.name)}</span><b class="num" data-pv="${esc(e.id)}">${fmt(Math.round(I*pctOf(e.id)/100))} · ${pctOf(e.id)}%</b></div><input type="range" min="0" max="15" step="0.5" value="${pctOf(e.id)}" data-pct="${esc(e.id)}" aria-label="${esc(e.name)}"></div>`).join('')}
   <div class="row"><button class="sec" id="pctReset">رجّع التقسيمة المقترحة</button></div></div>`:'')+`<details class="mgr" data-k="alloc"${opened.alloc?' open':''}><summary>تقسيمة يدوي للبنود (اختياري)</summary>`+GROUPS.map(([g,label])=>{
     const es=S.envs.filter(e=>grp(e)===g);if(!es.length)return'';
     const cpRow=g==='fix'?`<label class="pr"><span>سداد الكريديت<small>${c.payM?`سدّدت ${fmt(c.payM)} الشهر ده · `:''}بيتخصم من دخل الشهر</small></span><input inputmode="decimal" data-a="cardpay" value="${S.alloc.cardpay?esc(S.alloc.cardpay):''}" placeholder="" aria-label="سداد الكريديت"${dis}></label>`:'';
@@ -783,21 +785,21 @@ function drawChips(){
   pw.innerHTML=[['cash','دفعت كاش'],['card','دفعت بالكريديت']].map(([v,l])=>`<button type="button" class="chip" data-p="${v}" aria-pressed="${payWay===v}">${l}</button>`).join('');
   const c=calc();
   const list=kind==='exp'?S.envs.map(e=>[e.id,e.name]):kind==='inc'?SRC.map(s=>[s,s]):(c.owe>0?[['all',`سدّد اللي عليك (${fmt(c.owe)})`]]:[]);
-  $('#catL').textContent=kind==='exp'?'على أنهي بند؟':kind==='inc'?'منين؟':'';$('#catL').hidden=kind==='pay';
+  $('#catL').textContent=kind==='exp'?'على أنهي بند؟':kind==='inc'?'منين؟':'';$('#catL').hidden=kind==='pay'||(kind==='exp'&&splitOn);
   $('#chips').hidden=(kind==='exp'&&splitOn)||!list.length;
   const ch=$('#chips');ch.classList.toggle('tiles',kind==='exp');
   if(kind==='exp'){const cnt={},since=Date.now()-90*864e5;for(const x of S.allExp)if((+x.ts||0)>since&&!x.bill&&!x.pre)cnt[x.env]=(cnt[x.env]||0)+1;
-    const ord=S.envs.filter(e=>e.id!=='save').map((e,i)=>({e,i,s:(cnt[e.id]||0)*100+(e.g==='fix'?-1000:0)-i})).sort((a,b)=>b.s-a.s).map(x=>x.e);
+    const ord=S.envs.filter(e=>e.id!=='save').map((e,i)=>({e,i,s:(cnt[e.id]||0)*100+(isVarEnv(e)?0:-1000)-i})).sort((a,b)=>b.s-a.s).map(x=>x.e);
     const shown=allCats?ord:ord.slice(0,7);if(sel&&!shown.some(e=>e.id===sel)){const se=ord.find(e=>e.id===sel);if(se)shown.unshift(se)}
     ch.innerHTML=shown.map(e=>`<button type="button" class="tile" data-c="${esc(e.id)}" aria-pressed="${e.id===sel}"><i>${ENV_IC[e.id]||'🧾'}</i><span>${esc(ENV_SH[e.id]&&e.name===(DEF.find(d=>d.id===e.id)||{}).name?ENV_SH[e.id]:e.name)}</span></button>`).join('')+(allCats?'':`<button type="button" class="tile" data-more="1"><i>⋯</i><span>كمان</span></button>`)}
   else ch.innerHTML=list.map(([v,l])=>`<button type="button" class="chip" data-c="${esc(v)}" aria-pressed="${v===sel}">${esc(l)}</button>`).join('');
-  const b=$('#splitBtn');b.hidden=kind!=='exp';b.textContent=splitOn?'− بند واحد بس':'+ المبلغ ده كان على أكتر من بند';
+  const b=$('#splitBtn');b.hidden=kind!=='exp';b.textContent=splitOn?'← رجوع لبند واحد':'+ قسّم المبلغ على كذا بند';
   $('#split').hidden=!(splitOn&&kind==='exp');
-  $('#splitRows').innerHTML=rows.map((r,i)=>`<div class="sr" data-i="${i}"><select data-se aria-label="البند">${S.envs.map(e=>`<option value="${esc(e.id)}"${e.id===r.env?' selected':''}>${esc(e.name)}</option>`).join('')}</select><input data-sa inputmode="decimal" placeholder="" value="${esc(r.amt)}" aria-label="المبلغ"><button type="button" class="del" data-sx aria-label="شيل">×</button></div>`).join('');
+  $('#splitRows').innerHTML=rows.map((r,i)=>`<div class="sr" data-i="${i}"><span class="ict" aria-hidden="true">${ENV_IC[r.env]||'🧾'}</span><select data-se aria-label="البند">${S.envs.filter(e=>e.id!=='save').map(e=>`<option value="${esc(e.id)}"${e.id===r.env?' selected':''}>${esc(ENV_SH[e.id]&&e.name===(DEF.find(d=>d.id===e.id)||{}).name?ENV_SH[e.id]:e.name)}</option>`).join('')}</select><input data-sa inputmode="decimal" placeholder="المبلغ" value="${esc(r.amt)}" aria-label="المبلغ"><button type="button" class="del" data-sx aria-label="شيل">×</button></div>`).join('');
   splitLeftUpd();
 }
-function splitLeftUpd(){const tot=evalX($('#amt').value)||0,sm=rows.reduce((s,r)=>s+(evalX(r.amt)||0),0),d=Math.round(tot-sm);$('#splitLeft').textContent=d===0?'المجموع مظبوط':d>0?`فاضل ${fmt(d)} توزّعه`:`زيادة ${fmt(-d)} عن المبلغ`}
-const newRow=()=>{const used=rows.map(r=>r.env);return{env:(S.envs.find(e=>!used.includes(e.id))||S.envs[0]||{}).id,amt:''}};
+function splitLeftUpd(){const tot=evalX($('#amt').value)||0,sm=rows.reduce((s,r)=>s+(evalX(r.amt)||0),0),d=Math.round(tot-sm),el=$('#splitLeft');el.textContent=d===0?'✓ المجموع مظبوط':d>0?`فاضل ${fmt(d)} توزّعه`:`زيادة ${fmt(-d)} عن المبلغ`;el.className='sleft'+(d===0?' ok':d<0?' bad':'')}
+const newRow=()=>{const used=rows.map(r=>r.env),cnt={};for(const x of S.allExp)if(!x.bill&&!x.pre)cnt[x.env]=(cnt[x.env]||0)+1;const ord=S.envs.filter(isVarEnv).sort((a,b)=>(cnt[b.id]||0)-(cnt[a.id]||0));return{env:(ord.find(e=>!used.includes(e.id))||ord[0]||S.envs[0]||{}).id,amt:''}};
 const hideA=(el,cb)=>{if(el.hidden)return;if(rm){el.hidden=true;cb&&cb();return}el.classList.add('out');setTimeout(()=>{el.hidden=true;el.classList.remove('out');cb&&cb()},170)};
 const closeSheet=()=>{$('#amt').blur();hideA($('#sheet'));if($('#calc').hidden&&!detKind)hideA($('#back'));void 0};
 $('#quick').addEventListener('click',async e=>{
@@ -812,7 +814,7 @@ $('#splitBtn').onclick=()=>{splitOn=!splitOn;if(splitOn&&!rows.length){const a=n
 $('#addRow').onclick=()=>{rows.push(newRow());drawChips()};
 $('#amt').addEventListener('input',()=>{if(splitOn)splitLeftUpd()});
 $('#splitRows').addEventListener('input',e=>{const r=e.target.closest('.sr');if(!r)return;const x=rows[+r.dataset.i];if(e.target.matches('[data-sa]'))x.amt=e.target.value;if(e.target.matches('[data-se]'))x.env=e.target.value;splitLeftUpd()});
-$('#splitRows').addEventListener('change',e=>{const r=e.target.closest('.sr');if(r&&e.target.matches('[data-se]'))rows[+r.dataset.i].env=e.target.value});
+$('#splitRows').addEventListener('change',e=>{const r=e.target.closest('.sr');if(r&&e.target.matches('[data-se]')){rows[+r.dataset.i].env=e.target.value;const ic=r.querySelector('.ict');if(ic)ic.textContent=ENV_IC[e.target.value]||'🧾'}});
 $('#splitRows').addEventListener('click',e=>{const b=e.target.closest('[data-sx]');if(!b)return;rows.splice(+b.closest('.sr').dataset.i,1);if(!rows.length)splitOn=false;drawChips()});
 $('#back').onclick=()=>{if(!$('#calc').hidden){closeCalc();return}if(!$('#sheet').hidden){closeSheet();return}if(detKind)closeDet()};$('#cancel').onclick=closeSheet;
 addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#calc').hidden)closeCalc();else if(!$('#sheet').hidden)closeSheet();else if(detKind)closeDet()});
@@ -867,8 +869,9 @@ $('#aCalc').onclick=()=>openCalc(false);
 document.addEventListener('focusin',e=>{const t=e.target;if(t.matches&&t.matches('input[inputmode]')&&t.value)setTimeout(()=>{try{t.select()}catch(err){}},0)});
 
 /* ---------- مصاريفي (analytics) ---------- */
-const PCT={home:6,eat:4,move:4,fun:2,wear:1.5,health:1,gifts:1,learn:0.5,other:1};
-const pctOf=id=>S.PU[id]!=null?S.PU[id]:(PCT[id]||0);const varIds=()=>S.envs.filter(e=>e.g!=='fix'&&e.id!=='save').map(e=>e.id);
+const PCT={home:6,eat:4,move:4,bills:3.5,fun:2,wear:1.5,health:1,gifts:1,learn:0.5,other:1};
+const isVarEnv=e=>(e.g!=='fix'||e.id==='bills')&&e.id!=='save';
+const pctOf=id=>S.PU[id]!=null?S.PU[id]:(PCT[id]||0);const varIds=()=>S.envs.filter(isVarEnv).map(e=>e.id);
 const prevM=m=>{const [y,mo]=m.split('-').map(Number),n=new Date(y,mo-2,1);return `${n.getFullYear()}-${pad(n.getMonth()+1)}`};
 const mShort=m=>mFmt.format(new Date(+m.slice(0,4),+m.slice(5)-1,1)).split(' ')[0];
 function monthVar(){const I=S.W.salary>0?S.W.salary:S.inc.reduce((a,x)=>a+(+x.amount||0),0);let spent=0;for(const x of S.exp)if(!x.adj&&!x.bill&&x.env!=='save'&&!x.pre)spent+=+x.amount||0;return{spent,target:varIds().reduce((a,k)=>a+Math.round(I*pctOf(k)/100),0)}}
@@ -897,7 +900,7 @@ function renderStats(c){
   }
   const preT=cur.filter(x=>x.pre).reduce((a,x)=>a+(+x.amount||0),0);if(preT)ins.push(`فيه ${fmt(preT)} كريديت من قبل ما تبدأ تسجّل، مش داخلين في التحليل ده.`);
   const savP=I?Math.round(((billBy.gam||0)+(byAll.save||0))/I*100):0;if(savP)ins.push(`بتحوّش حوالي <b>${savP}%</b> من دخلك في الجمعيات، وده رقم كويس جدًا.`);
-  const rowsV=S.envs.filter(e=>e.g!=='fix'&&e.id!=='save'&&(tgt(e.id)||byVar[e.id])).map(e=>{const sp=byVar[e.id]||0,tg=tgt(e.id),pr=frac>0?sp/frac:sp,r=tg?pr/tg:0;
+  const rowsV=S.envs.filter(e=>isVarEnv(e)&&(tgt(e.id)||byVar[e.id])).map(e=>{const sp=byVar[e.id]||0,tg=tgt(e.id),pr=frac>0?sp/frac:sp,r=tg?pr/tg:0;
     const st=!tg?'':sp>tg?'bad':(frac<1&&r>1.15)?'warn':'',lab=!tg?'':sp>tg?'عدّيت':(frac<1&&r>1.15)?'أسرع من المفروض':'ماشي كويس';
     const lv=lastVar[e.id]||0,ch=lv?Math.round(((frac<1?(lastSame[e.id]||0):lv)?(sp-(frac<1?(lastSame[e.id]||0):lv))/(frac<1?(lastSame[e.id]||lv):lv)*100:0)):null;
     return {sp,html:`<div class="srow ${st}"><div class="h"><b class="nm">${esc(e.name)}</b><b class="num">${fmt(sp)}${tg?` <small style="display:inline">/ ${fmt(tg)}</small>`:''}</b></div><div class="sbar"><i style="width:${tg?Math.min(100,sp/tg*100):100}%"></i></div><small>${lab?`<span class="chip2">${lab}</span> `:''}${tg?`المفروض ${pctOf(e.id)}% من دخلك`:'ملوش حد'}${I&&sp?` · صرفت ${Math.round(sp/I*1000)/10}%`:''}${ch!==null&&ch!==0&&isFinite(ch)?` · ${ch>0?'↑':'↓'} ${Math.abs(ch)}% عن ${esc(mShort(pm))}`:''}</small></div>`}}).sort((a,b)=>b.sp-a.sp).map(x=>x.html).join('');
