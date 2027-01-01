@@ -233,7 +233,7 @@ button,.tile,.chip,.stlink{transition:transform .12s ease,background-color .2s,o
   <h2>النسخة الأونلاين</h2>
   <div id="cloud" class="cl"><p class="sample">بيحمّل…</p></div>
   <h2>نسخة احتياطية يدوي</h2>
-  <p class="sample">إصدار الأبلكيشن: 49 · بياناتك محفوظة على الموبايل ده بس. خد نسخة كل فترة عشان لو غيّرت الموبايل أو مسحت المتصفح.</p>
+  <p class="sample">إصدار الأبلكيشن: 50 · بياناتك محفوظة على الموبايل ده بس. خد نسخة كل فترة عشان لو غيّرت الموبايل أو مسحت المتصفح.</p>
   <div class="row"><button class="sec" id="cpy">انسخ نسخة احتياطية</button><button class="sec" id="pst">رجّع من نسخة</button><button class="sec" id="exp">نزّلها كملف</button><label class="sec" style="display:inline-flex;align-items:center;cursor:pointer">رجّع من ملف<input type="file" id="imp" accept=".json,application/json" hidden></label></div>
   <div id="pstBox" hidden><textarea id="pstTxt" rows="4" style="width:100%;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);color:var(--ink);direction:ltr" placeholder="الصق النسخة هنا"></textarea><div class="row"><button class="pri" id="pstGo">رجّع البيانات</button></div></div>
 </section>
@@ -613,11 +613,13 @@ function fillDet(){
     ${up.length?`<div class="box"><h2>جاي من الجمعيات</h2>${up.map(x=>`<div class="srow"><div class="h"><b class="nm">${esc(x.name)}</b><b class="num">${fmt(x.amount)}</b></div><small>${esc(mFmt.format(new Date(+x.month.slice(0,4),+x.month.slice(5)-1,1)))}</small></div>`).join('')}</div>`:''}
     <div class="box"><h2>حطيت أو سحبت</h2><p class="sample" style="margin:0 0 8px">بيتخصم من الكاش لما تحط، وبيرجع له لما تسحب.</p>
     <div class="svf"><input id="svAmt" inputmode="decimal" placeholder="المبلغ" aria-label="المبلغ"><button class="pri" data-sv="in">حطيت</button><button class="sec" data-sv="out">سحبت</button></div><input type="checkbox" id="svLink" checked hidden></div>
-    <div class="box"><h2>الدهب${gT.g?` · ${Math.round(gT.g*100)/100} جم`:''}</h2>
-    ${S.SV.gold.map(g=>`<div class="gr" data-g="${esc(g.id)}"><input data-gg inputmode="decimal" value="${g.grams||''}" placeholder="جرامات" aria-label="جرامات"><select data-gk aria-label="العيار">${[24,22,21,18,14].map(k=>`<option value="${k}"${g.k===k?' selected':''}>عيار ${k}</option>`).join('')}</select><button class="del" data-gx aria-label="امسح">×</button></div>`).join('')}
+    <div class="box"><h2>الدهب</h2>
+    <div class="st" style="margin:6px 0"><div><span>عندك</span><b class="num">${Math.round(gT.g*100)/100} جم</b></div><div><span>قيمته دلوقتي ≈</span><b class="num">${gT.v?fmt(gT.v)+' ج':'—'}</b><small>${gT.v?'بسعر النهارده':'محتاج سعر الجرام'}</small></div></div>
+    ${S.SV.gold.map(g=>`<div class="gr" data-g="${esc(g.id)}"><input data-gg inputmode="decimal" value="${g.grams||''}" placeholder="جرامات" aria-label="جرامات"><select data-gk aria-label="العيار">${[24,22,21,18,14].map(k=>`<option value="${k}"${g.k===k?' selected':''}>عيار ${k}</option>`).join('')}</select><button class="del" data-gx aria-label="امسح">×</button></div>${p21()&&g.grams?`<p class="sample" style="margin:-2px 0 8px">≈ ${fmt(g.grams*p21()*g.k/21)} ج</p>`:''}`).join('')}
     <div class="row" style="margin:6px 0"><button class="sec" data-sv="gadd">+ دهب</button></div>
     <div class="gp"><div><span>سعر جرام عيار 21</span><b class="num">${p21()?fmt(p21())+' ج':'—'}</b><small>${S.SV.price?'السعر اللي إنت كاتبه':GP.at?'من السعر العالمي · اتحدّث '+esc(tFmt.format(new Date(GP.at))):'لسه ماتحدّثش'}</small></div><button class="sec" data-sv="gp">حدّث</button></div>
-    <details class="mgr" style="margin-top:10px"><summary>سعر الصاغة يدوي</summary><label class="pr"><span>سعر جرام 21<small>لو كتبته هستخدمه بدل السعر العالمي · <a href="https://gold-era.eg/gold-price/" target="_blank" rel="noopener" style="color:var(--main);font-weight:600">جولد إيرا</a></small></span><input id="svPrice" inputmode="decimal" value="${S.SV.price||''}" placeholder="" aria-label="سعر جرام عيار 21"></label></details></div>
+    ${GP.p24&&!S.SV.price?`<p class="sample" style="margin-top:4px">عيار 24: ${fmt(GP.p24)} · عيار 18: ${fmt(GP.p24*18/24)}. ده السعر العالمي بالجنيه، وسعر الصاغة بيفرق عنه شوية.</p>`:''}
+    <label class="pr"><span>سعر جرام 21 من الصاغة<small>اختياري: لو كتبته هستخدمه بدل السعر العالمي · <a href="https://gold-era.eg/gold-price/" target="_blank" rel="noopener" style="color:var(--main);font-weight:600">افتح جولد إيرا</a></small></span><input id="svPrice" inputmode="decimal" value="${S.SV.price||''}" placeholder="" aria-label="سعر جرام عيار 21"></label></div>
     <details class="mgr"><summary>عدّل رقم المدخرات يدوي</summary><label class="pr"><span>المدخرات<small>لو الرقم مش مظبوط</small></span><input id="svSet" inputmode="decimal" value="${S.SV.cash||''}" placeholder=""></label></details>`;
   }else{
     T.textContent='معايا كام وليه';
@@ -648,7 +650,7 @@ function renderHero(c){
       $('#mbL').textContent=av>=0?'متاح للمصاريف':'عدّيت المتاح بـ';$('#mbV').textContent=fmt(Math.abs(av))+' ج';
       $('#mbS').textContent=`صرفت ${fmt(mv.spent)} الشهر ده`+(salP?' · بعد ما المرتب ينزل':'')+(unpaid?` · بعد التزامات${cardP?' وسداد الكريديت':''} ${fmt(unpaid)}`:'')+(av>0&&c.daysLeft>1?` · حوالي ${fmt(av/c.daysLeft)} في اليوم`:'');
       $('#mbI').style.width=(tot>0?Math.min(100,mv.spent/tot*100):100)+'%';mb.classList.toggle('over',av<0)} }
-  { const up=S.IN.filter(x=>!x.got).reduce((t,x)=>t+x.amount,0);tween($('#wSav'),S.SV.cash,v=>fmt(v));$('#wSavS').textContent=up?`وجاي ${fmt(up)}`:'' }
+  { const up=S.IN.filter(x=>!x.got).reduce((t,x)=>t+x.amount,0);tween($('#wSav'),S.SV.cash,v=>fmt(v));const gv=goldTot().v;$('#wSavS').textContent=[gv?`+ دهب ≈ ${fmt(gv)}`:'',up?`جاي ${fmt(up)}`:''].filter(Boolean).join(' · ') }
   if(c.cashNow===null){wc.textContent='—';$('#wCashS').textContent='كمّل الخطوة اللي تحت الأول';return}
   wc.classList.toggle('neg',c.cashNow<0);
   tween(wc,c.cashNow,v=>`${sfmt(v)}<small>ج</small>`);
