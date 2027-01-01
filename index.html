@@ -218,7 +218,7 @@ main{background:var(--bg)}
   <h2>النسخة الأونلاين</h2>
   <div id="cloud" class="cl"><p class="sample">بيحمّل…</p></div>
   <h2>نسخة احتياطية يدوي</h2>
-  <p class="sample">إصدار الأبلكيشن: 42 · بياناتك محفوظة على الموبايل ده بس. خد نسخة كل فترة عشان لو غيّرت الموبايل أو مسحت المتصفح.</p>
+  <p class="sample">إصدار الأبلكيشن: 43 · بياناتك محفوظة على الموبايل ده بس. خد نسخة كل فترة عشان لو غيّرت الموبايل أو مسحت المتصفح.</p>
   <div class="row"><button class="sec" id="cpy">انسخ نسخة احتياطية</button><button class="sec" id="pst">رجّع من نسخة</button><button class="sec" id="exp">نزّلها كملف</button><label class="sec" style="display:inline-flex;align-items:center;cursor:pointer">رجّع من ملف<input type="file" id="imp" accept=".json,application/json" hidden></label></div>
   <div id="pstBox" hidden><textarea id="pstTxt" rows="4" style="width:100%;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);color:var(--ink);direction:ltr" placeholder="الصق النسخة هنا"></textarea><div class="row"><button class="pri" id="pstGo">رجّع البيانات</button></div></div>
 </section>
@@ -507,7 +507,8 @@ let autoBusy=false;
 async function runAuto(){
   if(autoBusy||!S.cfg||!store||S.mode==='loading')return;const t=todayS(),tm=t.slice(0,7),d=+t.slice(8);if(S.month!==tm)return;
   const jobs=[];
-  if(tm==='2027-01'){let ch=false;for(const b of S.BL)if(/ChatGPT|نت وموبايل/.test(b.name)){const k=b.id+'-'+tm;if(!S.PN.includes(k)&&!S.AD.includes('pn-'+k)){S.PN.push(k);S.AD.push('pn-'+k,'bill-'+b.id+'-'+tm);ch=true}}if(ch){saveCfg(true);render();return}}
+  if(tm==='2027-01'){let ch=false;for(const b of S.BL)if(/ChatGPT/.test(b.name)){const k=b.id+'-'+tm;if(!S.AD.includes('fix2-'+k)){S.PN=S.PN.filter(x=>x!==k);S.AD=S.AD.filter(x=>x!=='bill-'+b.id+'-'+tm);S.AD.push('fix2-'+k,'pn-'+k);ch=true}}
+  for(const b of S.BL)if(/نت وموبايل/.test(b.name)){const k=b.id+'-'+tm;if(!S.PN.includes(k)&&!S.AD.includes('pn-'+k)){S.PN.push(k);S.AD.push('pn-'+k,'bill-'+b.id+'-'+tm);ch=true}}if(ch){saveCfg(true);render();return}}
   if(S.W.salary>0&&S.W.salaryDay>0&&d>=S.W.salaryDay){const k='sal-'+tm;if(!S.AD.includes(k)&&!S.allInc.some(x=>mOf(x)===tm&&(x.source==='مرتب'||x.ck===k)))jobs.push(['income',{id:nid(),ck:k,amount:S.W.salary,source:'مرتب',note:'المرتب (اتسجّل لوحده)',date:t,month:tm,ts:Date.now()},k]);else if(!S.AD.includes(k))S.AD.push(k)}
   const dimA=new Date(+tm.slice(0,4),+tm.slice(5),0).getDate();
   for(const b of S.BL){if(!b.auto||!b.day||d<Math.min(b.day,dimA)||!activeIn(b,tm)||!b.amount)continue;const k='bill-'+b.id+'-'+tm;if(S.AD.includes(k))continue;
