@@ -43,8 +43,8 @@ h1{font-size:22px;line-height:1.2;margin:18px 0 8px;text-wrap:balance}h2{font-si
 .sample{font-size:13px;color:var(--mute);margin:10px 0 0}
 .view{animation:fade .28s cubic-bezier(.2,.8,.2,1)}@keyframes fade{from{opacity:0}}
 button{transition:transform .14s ease,background-color .2s,color .2s,border-color .2s}button:active{transform:scale(.96)}
-body.hid :is(#wCash,#wCard,#wCardS,#wCashS,#mbV,#wSav,.st b,.srow b,.srow small,.tdy .amt,#kDay,#kMon,#lvBig,#lvSub,.ic b,.env .rem,.env .of,.gh span,.amt,.pt b,.ds b,.meq b,.dh span:last-child,.mo summary span,.cb b,.pr small,.svr b,.gp b,.bi .num,.bl .dh2 span):not(.pv-on):not(.pv-on *){filter:blur(7px);opacity:.32;cursor:pointer;user-select:none}
-:is(#wCash,#wCard,#wCardS,#wCashS,#mbV,#wSav,.st b,.srow b,.srow small,.tdy .amt,#kDay,#kMon,#lvBig,#lvSub,.ic b,.env .rem,.env .of,.gh span,.amt,.pt b,.ds b,.meq b,.dh span:last-child,.mo summary span,.cb b,.pr small,.svr b,.gp b,.bi .num,.bl .dh2 span){transition:filter .3s ease,opacity .3s ease}
+body.hid :is(#wCash,#wCard,#wCardS,#wCashS,#mbV,#mbS,#wSav,.st b,.srow b,.srow small,.tdy .amt,#kDay,#kMon,#lvBig,#lvSub,.ic b,.env .rem,.env .of,.gh span,.amt,.pt b,.ds b,.meq b,.dh span:last-child,.mo summary span,.cb b,.pr small,.svr b,.gp b,.bi .num,.bl .dh2 span):not(.pv-on):not(.pv-on *){filter:blur(7px);opacity:.32;cursor:pointer;user-select:none}
+:is(#wCash,#wCard,#wCardS,#wCashS,#mbV,#mbS,#wSav,.st b,.srow b,.srow small,.tdy .amt,#kDay,#kMon,#lvBig,#lvSub,.ic b,.env .rem,.env .of,.gh span,.amt,.pt b,.ds b,.meq b,.dh span:last-child,.mo summary span,.cb b,.pr small,.svr b,.gp b,.bi .num,.bl .dh2 span){transition:filter .3s ease,opacity .3s ease}
 .eye{display:flex;align-items:center;justify-content:center;width:34px;height:34px;flex:none;border:0;border-radius:12px;background:rgb(255 255 255/.08);color:#fff}
 .eye .o{display:none}body.hid .eye .o{display:block}body.hid .eye .c{display:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -113,7 +113,7 @@ button,.tile,.chip,.stlink{transition:transform .12s ease,background-color .2s,o
 .kpis b,.kpis small,.kpis span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 .mbar{display:block;width:100%;margin-top:14px;padding:10px 12px;border:0;border-radius:14px;background:rgb(255 255 255/.1);color:#fff;text-align:start;cursor:pointer}
 .mbar .mt{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px}.mbar .mt span{opacity:.8;white-space:nowrap}.mbar .mt b{font-size:14px;white-space:nowrap}
-.mtr{display:block;height:6px;border-radius:9px;background:rgb(255 255 255/.18);margin-top:7px;overflow:hidden}.mtr i{display:block;height:100%;width:0;border-radius:9px;background:#9fe1cb;transition:width .4s}.mbar.over .mtr i{background:#f09595}
+.mbs{display:block;font-size:11.5px;opacity:.75;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mtr{display:block;height:6px;border-radius:9px;background:rgb(255 255 255/.18);margin-top:7px;overflow:hidden}.mtr i{display:block;height:100%;width:0;border-radius:9px;background:#9fe1cb;transition:width .4s}.mbar.over .mtr i{background:#f09595}
 .kpis span{font-size:12px;opacity:.72}.kpis b{font-size:17px;line-height:1.3}.kpis small{font-size:11px;opacity:.7;line-height:1.3}
 .acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
 .acts button{min-height:42px;border-radius:12px;border:1px solid rgb(255 255 255/.25);background:rgb(255 255 255/.06);color:#fff;font-size:14px;padding:0 6px}
@@ -132,7 +132,7 @@ button,.tile,.chip,.stlink{transition:transform .12s ease,background-color .2s,o
     </div>
     <button class="bigb" data-d="cash" aria-label="تفاصيل الفلوس اللي معايا"><span class="lbl">معاك من المرتب <i class="chev">‹</i></span><span class="big num" id="wCash">—</span></button>
     <p class="hint" id="wCashS"></p>
-    <button class="mbar" data-d="month" id="mbar"><span class="mt"><span>مصاريف الشهر</span><b class="num" id="mbV">—</b></span><span class="mtr"><i id="mbI"></i></span></button>
+    <button class="mbar" data-d="month" id="mbar"><span class="mt"><span id="mbL">متاح للمصاريف</span><b class="num" id="mbV">—</b></span><span class="mtr"><i id="mbI"></i></span><small class="mbs" id="mbS"></small></button>
     <div class="kpis">
       <button class="chipC" data-d="card"><span id="wCardL">كريديت عليك</span><b class="num" id="wCard">—</b><small id="wCardS"></small></button>
       <button class="chipG" data-d="sav"><span>فلوس الجواز</span><b class="num" id="wSav">—</b><small id="wSavS"></small></button>
@@ -233,7 +233,7 @@ button,.tile,.chip,.stlink{transition:transform .12s ease,background-color .2s,o
   <h2>النسخة الأونلاين</h2>
   <div id="cloud" class="cl"><p class="sample">بيحمّل…</p></div>
   <h2>نسخة احتياطية يدوي</h2>
-  <p class="sample">إصدار الأبلكيشن: 48 · بياناتك محفوظة على الموبايل ده بس. خد نسخة كل فترة عشان لو غيّرت الموبايل أو مسحت المتصفح.</p>
+  <p class="sample">إصدار الأبلكيشن: 49 · بياناتك محفوظة على الموبايل ده بس. خد نسخة كل فترة عشان لو غيّرت الموبايل أو مسحت المتصفح.</p>
   <div class="row"><button class="sec" id="cpy">انسخ نسخة احتياطية</button><button class="sec" id="pst">رجّع من نسخة</button><button class="sec" id="exp">نزّلها كملف</button><label class="sec" style="display:inline-flex;align-items:center;cursor:pointer">رجّع من ملف<input type="file" id="imp" accept=".json,application/json" hidden></label></div>
   <div id="pstBox" hidden><textarea id="pstTxt" rows="4" style="width:100%;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);color:var(--ink);direction:ltr" placeholder="الصق النسخة هنا"></textarea><div class="row"><button class="pri" id="pstGo">رجّع البيانات</button></div></div>
 </section>
@@ -643,7 +643,11 @@ function renderHero(c){
   if(c.cardNow===null){wk.textContent='—';$('#wCardS').textContent='دوس هنا وظبّطه'}
   else if(c.owe!==null){$('#wCardL').textContent='كريديت عليك';tween(wk,Math.max(0,c.owe),v=>fmt(v));$('#wCardS').textContent=`متاح ${fmt(c.cardNow)}`+due}
   else{$('#wCardL').textContent='متاح في الكريديت';tween(wk,c.cardNow,v=>sfmt(v));$('#wCardS').textContent=due.replace(/^ · /,'')}
-  { const mv=monthVar();$('#mbar').hidden=!mv.target&&!mv.spent;$('#mbV').textContent=mv.target?`${fmt(mv.spent)} / ${fmt(mv.target)}`:fmt(mv.spent);$('#mbI').style.width=(mv.target?Math.min(100,mv.spent/mv.target*100):0)+'%';$('#mbar').classList.toggle('over',mv.target>0&&mv.spent>mv.target) }
+  { const mv=monthVar(),mb=$('#mbar');mb.hidden=!c.cur||c.cashNow===null;
+    if(!mb.hidden){const salP=S.W.salary>0&&!S.inc.some(x=>x.source==='مرتب')&&!S.PN.includes('sal-'+S.month)?S.W.salary:0,cardP=c.payM===0&&c.owe>0?Math.round(c.owe):0,unpaid=c.bills.filter(b=>!b.paid&&b.pay!=='card').reduce((t,b)=>t+b.amount,0)+cardP,av=Math.round(c.cashNow+salP-unpaid),tot=mv.spent+Math.max(0,av);
+      $('#mbL').textContent=av>=0?'متاح للمصاريف':'عدّيت المتاح بـ';$('#mbV').textContent=fmt(Math.abs(av))+' ج';
+      $('#mbS').textContent=`صرفت ${fmt(mv.spent)} الشهر ده`+(salP?' · بعد ما المرتب ينزل':'')+(unpaid?` · بعد التزامات${cardP?' وسداد الكريديت':''} ${fmt(unpaid)}`:'')+(av>0&&c.daysLeft>1?` · حوالي ${fmt(av/c.daysLeft)} في اليوم`:'');
+      $('#mbI').style.width=(tot>0?Math.min(100,mv.spent/tot*100):100)+'%';mb.classList.toggle('over',av<0)} }
   { const up=S.IN.filter(x=>!x.got).reduce((t,x)=>t+x.amount,0);tween($('#wSav'),S.SV.cash,v=>fmt(v));$('#wSavS').textContent=up?`وجاي ${fmt(up)}`:'' }
   if(c.cashNow===null){wc.textContent='—';$('#wCashS').textContent='كمّل الخطوة اللي تحت الأول';return}
   wc.classList.toggle('neg',c.cashNow<0);
@@ -921,7 +925,7 @@ function renderStats(c){
   ${rowsF?`<div class="box"><h2>الالتزامات الثابتة</h2>${rowsF}</div>`:''}`;
 }
 /* ---------- privacy blur ---------- */
-const PSEL='#wCash,#wCard,#wCardS,#wCashS,#mbV,#wSav,.st b,.srow b,.srow small,.tdy .amt,#kDay,#kMon,#lvBig,#lvSub,.ic b,.env .rem,.env .of,.gh span,.amt,.pt b,.ds b,.meq b,.dh span:last-child,.mo summary span,.cb b,.pr small,.svr b,.gp b,.bi .num,.bl .dh2 span';let hidT=null;
+const PSEL='#wCash,#wCard,#wCardS,#wCashS,#mbV,#mbS,#wSav,.st b,.srow b,.srow small,.tdy .amt,#kDay,#kMon,#lvBig,#lvSub,.ic b,.env .rem,.env .of,.gh span,.amt,.pt b,.ds b,.meq b,.dh span:last-child,.mo summary span,.cb b,.pr small,.svr b,.gp b,.bi .num,.bl .dh2 span';let hidT=null;
 const UNIT='[data-env],[data-d],.li,.bi,.mo summary,.cb,.pr,.gp,.svr>span,.ds>div,.eqr,.gh,.bl .dh2,.pt>div,#wCashS,#wCardS';
 const REV=new Map();
 const gate=async()=>window.__faceGate?await window.__faceGate():true;
