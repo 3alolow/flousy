@@ -218,7 +218,7 @@ main{background:var(--bg)}
   <h2>النسخة الأونلاين</h2>
   <div id="cloud" class="cl"><p class="sample">بيحمّل…</p></div>
   <h2>نسخة احتياطية يدوي</h2>
-  <p class="sample">إصدار الأبلكيشن: 44 · بياناتك محفوظة على الموبايل ده بس. خد نسخة كل فترة عشان لو غيّرت الموبايل أو مسحت المتصفح.</p>
+  <p class="sample">إصدار الأبلكيشن: 45 · بياناتك محفوظة على الموبايل ده بس. خد نسخة كل فترة عشان لو غيّرت الموبايل أو مسحت المتصفح.</p>
   <div class="row"><button class="sec" id="cpy">انسخ نسخة احتياطية</button><button class="sec" id="pst">رجّع من نسخة</button><button class="sec" id="exp">نزّلها كملف</button><label class="sec" style="display:inline-flex;align-items:center;cursor:pointer">رجّع من ملف<input type="file" id="imp" accept=".json,application/json" hidden></label></div>
   <div id="pstBox" hidden><textarea id="pstTxt" rows="4" style="width:100%;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);color:var(--ink);direction:ltr" placeholder="الصق النسخة هنا"></textarea><div class="row"><button class="pri" id="pstGo">رجّع البيانات</button></div></div>
 </section>
@@ -867,7 +867,9 @@ function renderStats(c){
     const st=!tg?'':sp>tg?'bad':(frac<1&&r>1.15)?'warn':'',lab=!tg?'':sp>tg?'عدّيت':(frac<1&&r>1.15)?'أسرع من المفروض':'ماشي كويس';
     const lv=lastVar[e.id]||0,ch=lv?Math.round(((frac<1?(lastSame[e.id]||0):lv)?(sp-(frac<1?(lastSame[e.id]||0):lv))/(frac<1?(lastSame[e.id]||lv):lv)*100:0)):null;
     return {sp,html:`<div class="srow ${st}"><div class="h"><b class="nm">${esc(e.name)}</b><b class="num">${fmt(sp)}${tg?` <small style="display:inline">/ ${fmt(tg)}</small>`:''}</b></div><div class="sbar"><i style="width:${tg?Math.min(100,sp/tg*100):100}%"></i></div><small>${lab?`<span class="chip2">${lab}</span> `:''}${tg?`المفروض ${PCT[e.id]}% من دخلك`:'ملوش حد'}${I&&sp?` · صرفت ${Math.round(sp/I*1000)/10}%`:''}${ch!==null&&ch!==0&&isFinite(ch)?` · ${ch>0?'↑':'↓'} ${Math.abs(ch)}% عن ${esc(mShort(pm))}`:''}</small></div>`}}).sort((a,b)=>b.sp-a.sp).map(x=>x.html).join('');
-  const rowsF=S.envs.filter(e=>e.g==='fix'&&(billBy[e.id]||byAll[e.id])).map(e=>{const sp=byAll[e.id]||0,tg=billBy[e.id]||0;return `<div class="srow"><div class="h"><b>${esc(e.name)}</b><b class="num">${fmt(sp)}${tg?` <small style="display:inline">/ ${fmt(tg)}</small>`:''}</b></div><div class="sbar"><i style="width:${tg?Math.min(100,sp/tg*100):100}%"></i></div><small>${I&&tg?`${Math.round(tg/I*100)}% من دخلك`:''}${tg&&sp>=tg?' · اتدفع':tg?' · لسه':''}</small></div>`}).join('');
+  const rowsF=bills.map(bl=>{const paid=cur.some(x=>x.bill===bl.id)||S.PN.includes(bl.id+'-'+m),fut=!paid&&bl.auto&&bl.day&&(m>tm||(m===tm&&+t.slice(8)<bl.day));
+    const st=paid?'اتدفع':fut?`هيتسجّل لوحده يوم ${bl.day}`:(m<tm?'مااتدفعش':'لسه');
+    return `<div class="srow"><div class="h"><b class="nm">${esc(bl.name||'التزام')}</b><b class="num">${fmt(bl.amount)}</b></div><small>${paid?'✓ ':''}${st}${bl.pay==='card'?' · كريديت':''}${I?` · ${Math.round(bl.amount/I*1000)/10}% من دخلك`:''}</small></div>`}).join('');
   const days=[];for(let d=1;d<=dim;d++)days.push(0);for(const x of varL){const d=+String(x.date).slice(8);if(d>=1&&d<=dim)days[d-1]+=+x.amount||0}
   const dt=varTarget/dim,mx=Math.max(dt*1.6,...days,1),W=300,H=110,bw=W/dim;
   const svg=`<svg class="dch" viewBox="0 0 ${W} ${H+14}" preserveAspectRatio="none" style="direction:ltr">${days.map((v,i)=>`<rect x="${(i*bw+bw*.15).toFixed(1)}" y="${(H-v/mx*H).toFixed(1)}" width="${(bw*.7).toFixed(1)}" height="${(v/mx*H).toFixed(1)}" rx="1.5" fill="${v>dt?'var(--bad)':'var(--main)'}" opacity="${m===tm&&i+1>dayN?.25:1}"/>`).join('')}<line x1="0" x2="${W}" y1="${(H-dt/mx*H).toFixed(1)}" y2="${(H-dt/mx*H).toFixed(1)}" stroke="#d9a02b" stroke-dasharray="4 3" stroke-width="1"/><text x="2" y="${H+12}" font-size="9" fill="currentColor" opacity=".6">1</text><text x="${W-12}" y="${H+12}" font-size="9" fill="currentColor" opacity=".6">${dim}</text></svg>`;
