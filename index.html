@@ -43,8 +43,8 @@ h1{font-size:22px;line-height:1.2;margin:18px 0 8px;text-wrap:balance}h2{font-si
 .sample{font-size:13px;color:var(--mute);margin:10px 0 0}
 .view{animation:fade .28s cubic-bezier(.2,.8,.2,1)}@keyframes fade{from{opacity:0}}
 button{transition:transform .14s ease,background-color .2s,color .2s,border-color .2s}button:active{transform:scale(.96)}
-body.hid :is(#wCash,#wCard,#wCardS,#wCashS,#mbV,#wSav,.st b,.sr b,.sr small,.tdy .amt,#kDay,#kMon,#lvBig,#lvSub,.ic b,.env .rem,.env .of,.gh span,.amt,.pt b,.ds b,.meq b,.dh span:last-child,.mo summary span,.cb b,.pr small,.svr b,.gp b,.bi .num,.bl .dh2 span):not(.pv-on):not(.pv-on *){filter:blur(7px);opacity:.32;cursor:pointer;user-select:none}
-:is(#wCash,#wCard,#wCardS,#wCashS,#mbV,#wSav,.st b,.sr b,.sr small,.tdy .amt,#kDay,#kMon,#lvBig,#lvSub,.ic b,.env .rem,.env .of,.gh span,.amt,.pt b,.ds b,.meq b,.dh span:last-child,.mo summary span,.cb b,.pr small,.svr b,.gp b,.bi .num,.bl .dh2 span){transition:filter .3s ease,opacity .3s ease}
+body.hid :is(#wCash,#wCard,#wCardS,#wCashS,#mbV,#wSav,.st b,.srow b,.srow small,.tdy .amt,#kDay,#kMon,#lvBig,#lvSub,.ic b,.env .rem,.env .of,.gh span,.amt,.pt b,.ds b,.meq b,.dh span:last-child,.mo summary span,.cb b,.pr small,.svr b,.gp b,.bi .num,.bl .dh2 span):not(.pv-on):not(.pv-on *){filter:blur(7px);opacity:.32;cursor:pointer;user-select:none}
+:is(#wCash,#wCard,#wCardS,#wCashS,#mbV,#wSav,.st b,.srow b,.srow small,.tdy .amt,#kDay,#kMon,#lvBig,#lvSub,.ic b,.env .rem,.env .of,.gh span,.amt,.pt b,.ds b,.meq b,.dh span:last-child,.mo summary span,.cb b,.pr small,.svr b,.gp b,.bi .num,.bl .dh2 span){transition:filter .3s ease,opacity .3s ease}
 .eye{display:flex;align-items:center;justify-content:center;width:34px;height:34px;flex:none;border:0;border-radius:12px;background:rgb(255 255 255/.08);color:#fff}
 .eye .o{display:none}body.hid .eye .o{display:block}body.hid .eye .c{display:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -77,9 +77,9 @@ main{background:var(--bg)}
 .stlink{display:block;margin:14px 0 4px;padding:14px;border-radius:14px;border:1px solid var(--line);text-align:center;color:var(--main);font-weight:600;text-decoration:none}
 .st{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.st div{background:var(--card);border-radius:14px;padding:12px}.st span{display:block;font-size:12.5px;color:var(--mute)}.st b{font-size:19px}.st small{display:block;font-size:12px;color:var(--mute);margin-top:2px}
 .ins{background:light-dark(#eef7f3,#16302a);border-radius:14px;padding:6px 14px;margin:12px 0}.ins p{margin:8px 0;font-size:14.5px;line-height:1.6}
-.sr{padding:12px 0;border-bottom:1px solid var(--line)}.sr:last-child{border-bottom:0}.sr .h{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.sr .h b{font-weight:600}.sr small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}
-.sr .bar{position:relative;height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:7px}.sr .bar i{position:absolute;inset-block:0;inset-inline-start:0;border-radius:9px;background:var(--main)}.sr.warn .bar i{background:#d9a02b}.sr.bad .bar i{background:var(--bad)}
-.chip2{font-size:11.5px;padding:1px 8px;border-radius:999px;margin-inline-start:6px;font-weight:600;background:light-dark(#e3f3ec,#1d3b31);color:var(--main)}.sr.warn .chip2{background:light-dark(#fbefd5,#3b3120);color:#b07a10}.sr.bad .chip2{background:light-dark(#fbe1de,#3d2220);color:var(--bad)}
+.srow{padding:12px 0;border-bottom:1px solid var(--line)}.srow:last-child{border-bottom:0}.srow .h{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.srow .h b{font-weight:600;white-space:nowrap}.srow .h .nm{white-space:normal;min-width:0}.srow .chip2{margin-inline-start:0;margin-inline-end:4px}.srow small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}
+.srow .sbar{position:relative;display:block;height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:7px}.srow .sbar i{position:absolute;inset-block:0;inset-inline-start:0;border-radius:9px;background:var(--main)}.srow.warn .sbar i{background:#d9a02b}.srow.bad .sbar i{background:var(--bad)}
+.chip2{font-size:11.5px;padding:1px 8px;border-radius:999px;margin-inline-start:6px;font-weight:600;background:light-dark(#e3f3ec,#1d3b31);color:var(--main)}.srow.warn .chip2{background:light-dark(#fbefd5,#3b3120);color:#b07a10}.srow.bad .chip2{background:light-dark(#fbe1de,#3d2220);color:var(--bad)}
 .box{background:var(--card);border-radius:16px;padding:4px 14px;margin:12px 0}.box h2{font-size:15px;margin:12px 0 4px}
 .dch{display:block;width:100%;height:120px;margin:6px 0}
 .live{display:grid;gap:2px;width:100%;margin-top:12px;text-align:start;background:rgb(255 255 255/.1);border:1px solid rgb(255 255 255/.18);border-radius:16px;padding:12px 14px;color:#fff;cursor:pointer;position:relative}
@@ -218,7 +218,7 @@ main{background:var(--bg)}
   <h2>النسخة الأونلاين</h2>
   <div id="cloud" class="cl"><p class="sample">بيحمّل…</p></div>
   <h2>نسخة احتياطية يدوي</h2>
-  <p class="sample">إصدار الأبلكيشن: 43 · بياناتك محفوظة على الموبايل ده بس. خد نسخة كل فترة عشان لو غيّرت الموبايل أو مسحت المتصفح.</p>
+  <p class="sample">إصدار الأبلكيشن: 44 · بياناتك محفوظة على الموبايل ده بس. خد نسخة كل فترة عشان لو غيّرت الموبايل أو مسحت المتصفح.</p>
   <div class="row"><button class="sec" id="cpy">انسخ نسخة احتياطية</button><button class="sec" id="pst">رجّع من نسخة</button><button class="sec" id="exp">نزّلها كملف</button><label class="sec" style="display:inline-flex;align-items:center;cursor:pointer">رجّع من ملف<input type="file" id="imp" accept=".json,application/json" hidden></label></div>
   <div id="pstBox" hidden><textarea id="pstTxt" rows="4" style="width:100%;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);color:var(--ink);direction:ltr" placeholder="الصق النسخة هنا"></textarea><div class="row"><button class="pri" id="pstGo">رجّع البيانات</button></div></div>
 </section>
@@ -866,12 +866,12 @@ function renderStats(c){
   const rowsV=S.envs.filter(e=>e.g!=='fix'&&e.id!=='save'&&(tgt(e.id)||byVar[e.id])).map(e=>{const sp=byVar[e.id]||0,tg=tgt(e.id),pr=frac>0?sp/frac:sp,r=tg?pr/tg:0;
     const st=!tg?'':sp>tg?'bad':(frac<1&&r>1.15)?'warn':'',lab=!tg?'':sp>tg?'عدّيت':(frac<1&&r>1.15)?'أسرع من المفروض':'ماشي كويس';
     const lv=lastVar[e.id]||0,ch=lv?Math.round(((frac<1?(lastSame[e.id]||0):lv)?(sp-(frac<1?(lastSame[e.id]||0):lv))/(frac<1?(lastSame[e.id]||lv):lv)*100:0)):null;
-    return {sp,html:`<div class="sr ${st}"><div class="h"><b>${esc(e.name)}${lab?`<span class="chip2">${lab}</span>`:''}</b><b class="num">${fmt(sp)}${tg?` <small style="display:inline">/ ${fmt(tg)}</small>`:''}</b></div><div class="bar"><i style="width:${tg?Math.min(100,sp/tg*100):100}%"></i></div><small>${tg?`المفروض ${PCT[e.id]}% من دخلك`:'ملوش حد'}${I&&sp?` · صرفت ${Math.round(sp/I*1000)/10}%`:''}${ch!==null&&ch!==0&&isFinite(ch)?` · ${ch>0?'↑':'↓'} ${Math.abs(ch)}% عن ${esc(mShort(pm))}`:''}</small></div>`}}).sort((a,b)=>b.sp-a.sp).map(x=>x.html).join('');
-  const rowsF=S.envs.filter(e=>e.g==='fix'&&(billBy[e.id]||byAll[e.id])).map(e=>{const sp=byAll[e.id]||0,tg=billBy[e.id]||0;return `<div class="sr"><div class="h"><b>${esc(e.name)}</b><b class="num">${fmt(sp)}${tg?` <small style="display:inline">/ ${fmt(tg)}</small>`:''}</b></div><div class="bar"><i style="width:${tg?Math.min(100,sp/tg*100):100}%"></i></div><small>${I&&tg?`${Math.round(tg/I*100)}% من دخلك`:''}${tg&&sp>=tg?' · اتدفع':tg?' · لسه':''}</small></div>`}).join('');
+    return {sp,html:`<div class="srow ${st}"><div class="h"><b class="nm">${esc(e.name)}</b><b class="num">${fmt(sp)}${tg?` <small style="display:inline">/ ${fmt(tg)}</small>`:''}</b></div><div class="sbar"><i style="width:${tg?Math.min(100,sp/tg*100):100}%"></i></div><small>${lab?`<span class="chip2">${lab}</span> `:''}${tg?`المفروض ${PCT[e.id]}% من دخلك`:'ملوش حد'}${I&&sp?` · صرفت ${Math.round(sp/I*1000)/10}%`:''}${ch!==null&&ch!==0&&isFinite(ch)?` · ${ch>0?'↑':'↓'} ${Math.abs(ch)}% عن ${esc(mShort(pm))}`:''}</small></div>`}}).sort((a,b)=>b.sp-a.sp).map(x=>x.html).join('');
+  const rowsF=S.envs.filter(e=>e.g==='fix'&&(billBy[e.id]||byAll[e.id])).map(e=>{const sp=byAll[e.id]||0,tg=billBy[e.id]||0;return `<div class="srow"><div class="h"><b>${esc(e.name)}</b><b class="num">${fmt(sp)}${tg?` <small style="display:inline">/ ${fmt(tg)}</small>`:''}</b></div><div class="sbar"><i style="width:${tg?Math.min(100,sp/tg*100):100}%"></i></div><small>${I&&tg?`${Math.round(tg/I*100)}% من دخلك`:''}${tg&&sp>=tg?' · اتدفع':tg?' · لسه':''}</small></div>`}).join('');
   const days=[];for(let d=1;d<=dim;d++)days.push(0);for(const x of varL){const d=+String(x.date).slice(8);if(d>=1&&d<=dim)days[d-1]+=+x.amount||0}
   const dt=varTarget/dim,mx=Math.max(dt*1.6,...days,1),W=300,H=110,bw=W/dim;
   const svg=`<svg class="dch" viewBox="0 0 ${W} ${H+14}" preserveAspectRatio="none" style="direction:ltr">${days.map((v,i)=>`<rect x="${(i*bw+bw*.15).toFixed(1)}" y="${(H-v/mx*H).toFixed(1)}" width="${(bw*.7).toFixed(1)}" height="${(v/mx*H).toFixed(1)}" rx="1.5" fill="${v>dt?'var(--bad)':'var(--main)'}" opacity="${m===tm&&i+1>dayN?.25:1}"/>`).join('')}<line x1="0" x2="${W}" y1="${(H-dt/mx*H).toFixed(1)}" y2="${(H-dt/mx*H).toFixed(1)}" stroke="#d9a02b" stroke-dasharray="4 3" stroke-width="1"/><text x="2" y="${H+12}" font-size="9" fill="currentColor" opacity=".6">1</text><text x="${W-12}" y="${H+12}" font-size="9" fill="currentColor" opacity=".6">${dim}</text></svg>`;
-  const top5=varL.slice().sort((a,b)=>(+b.amount||0)-(+a.amount||0)).slice(0,5).map(x=>`<div class="sr"><div class="h"><span>${esc(x.note||envName(x.env))}<small>${esc(envName(x.env))} · ${esc(dsFmt.format(new Date(x.date)))}${x.pay==='card'?' · كريديت':''}</small></span><b class="num">${fmt(x.amount)}</b></div></div>`).join('');
+  const top5=varL.slice().sort((a,b)=>(+b.amount||0)-(+a.amount||0)).slice(0,5).map(x=>`<div class="srow"><div class="h"><span>${esc(x.note||envName(x.env))}<small>${esc(envName(x.env))} · ${esc(dsFmt.format(new Date(x.date)))}${x.pay==='card'?' · كريديت':''}</small></span><b class="num">${fmt(x.amount)}</b></div></div>`).join('');
   el.innerHTML=`<h1>مصاريفي · ${esc(mFmt.format(new Date(c.y,c.mo-1,1)))}</h1>
   <div class="st"><div><span>الدخل</span><b class="num">${fmt(I)}</b><small>${S.W.salary?'المرتب':'اللي اتسجّل'}</small></div><div><span>التزامات ثابتة</span><b class="num">${fmt(fixedTotal)}</b><small>${billBy.gam?`منهم ${fmt(billBy.gam)} جمعيات`:I?Math.round(fixedTotal/I*100)+'% من دخلك':''}</small></div>
   <div><span>مصاريف عادية</span><b class="num">${fmt(varSpent)}</b><small>المفروض ${fmt(varTarget)}${varCard?` · ${fmt(varCard)} كريديت`:''}</small></div><div><span>${left>=0?'فاضل من الدخل':'زيادة عن الدخل'}</span><b class="num">${fmt(Math.abs(left))}</b><small>بعد الثابت والمصاريف</small></div></div>
@@ -882,7 +882,7 @@ function renderStats(c){
   ${rowsF?`<div class="box"><h2>الالتزامات الثابتة</h2>${rowsF}</div>`:''}`;
 }
 /* ---------- privacy blur ---------- */
-const PSEL='#wCash,#wCard,#wCardS,#wCashS,#mbV,#wSav,.st b,.sr b,.sr small,.tdy .amt,#kDay,#kMon,#lvBig,#lvSub,.ic b,.env .rem,.env .of,.gh span,.amt,.pt b,.ds b,.meq b,.dh span:last-child,.mo summary span,.cb b,.pr small,.svr b,.gp b,.bi .num,.bl .dh2 span';let hidT=null;
+const PSEL='#wCash,#wCard,#wCardS,#wCashS,#mbV,#wSav,.st b,.srow b,.srow small,.tdy .amt,#kDay,#kMon,#lvBig,#lvSub,.ic b,.env .rem,.env .of,.gh span,.amt,.pt b,.ds b,.meq b,.dh span:last-child,.mo summary span,.cb b,.pr small,.svr b,.gp b,.bi .num,.bl .dh2 span';let hidT=null;
 const UNIT='[data-env],[data-d],.li,.bi,.mo summary,.cb,.pr,.gp,.svr>span,.ds>div,.eqr,.gh,.bl .dh2,.pt>div,#wCashS,#wCardS';
 const REV=new Map();
 const gate=async()=>window.__faceGate?await window.__faceGate():true;
@@ -896,8 +896,8 @@ function revealUnit(u){
   if(!k){u.classList.add('pv-on');setTimeout(()=>u.classList.remove('pv-on'),10000);return}
   clearTimeout(REV.get(k));REV.set(k,setTimeout(()=>{REV.delete(k);applyReveal()},10000));applyReveal();
 }
-function hideNums(){clearTimeout(hidT);document.body.classList.add('hid');for(const t of REV.values())clearTimeout(t);REV.clear();applyReveal();$$('.pv-on').forEach(x=>x.classList.remove('pv-on'))}
-async function showNums(){if(!(await gate()))return;document.body.classList.remove('hid');clearTimeout(hidT);hidT=setTimeout(hideNums,10000)}
+function hideNums(keep){clearTimeout(hidT);if(!keep){try{localStorage.setItem('flousy-show','0')}catch(e){}}document.body.classList.add('hid');for(const t of REV.values())clearTimeout(t);REV.clear();applyReveal();$$('.pv-on').forEach(x=>x.classList.remove('pv-on'))}
+async function showNums(){if(!(await gate()))return;document.body.classList.remove('hid');clearTimeout(hidT);try{localStorage.setItem('flousy-show','1')}catch(e){}}
 document.addEventListener('click',async e=>{
   if(e.target.closest('#eye')){document.body.classList.contains('hid')?showNums():hideNums();return}
   if(!document.body.classList.contains('hid'))return;
@@ -913,7 +913,8 @@ document.addEventListener('click',async e=>{
   if(!(await gate()))return;
   revealUnit(n.closest(UNIT)||n);
 },true);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)hideNums()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){for(const t of REV.values())clearTimeout(t);REV.clear();applyReveal()}});
+try{if(localStorage.getItem('flousy-show')==='1'&&localStorage.getItem('flousy-lock')!=='nums')document.body.classList.remove('hid')}catch(e){}
 /* ---------- toast ---------- */
 let tt=null;
 function toast(msg,undo){
