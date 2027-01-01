@@ -218,7 +218,7 @@ main{background:var(--bg)}
   <h2>النسخة الأونلاين</h2>
   <div id="cloud" class="cl"><p class="sample">بيحمّل…</p></div>
   <h2>نسخة احتياطية يدوي</h2>
-  <p class="sample">إصدار الأبلكيشن: 41 · بياناتك محفوظة على الموبايل ده بس. خد نسخة كل فترة عشان لو غيّرت الموبايل أو مسحت المتصفح.</p>
+  <p class="sample">إصدار الأبلكيشن: 42 · بياناتك محفوظة على الموبايل ده بس. خد نسخة كل فترة عشان لو غيّرت الموبايل أو مسحت المتصفح.</p>
   <div class="row"><button class="sec" id="cpy">انسخ نسخة احتياطية</button><button class="sec" id="pst">رجّع من نسخة</button><button class="sec" id="exp">نزّلها كملف</button><label class="sec" style="display:inline-flex;align-items:center;cursor:pointer">رجّع من ملف<input type="file" id="imp" accept=".json,application/json" hidden></label></div>
   <div id="pstBox" hidden><textarea id="pstTxt" rows="4" style="width:100%;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);color:var(--ink);direction:ltr" placeholder="الصق النسخة هنا"></textarea><div class="row"><button class="pri" id="pstGo">رجّع البيانات</button></div></div>
 </section>
@@ -333,7 +333,7 @@ const GROUPS=[['fix','ثابتة كل شهر'],['var','مصاريف']];
 const DEF=[['rent','سكن وإيجار','fix'],['bills','فواتير ونت وموبايل','fix'],['subs','اشتراكات','fix'],['gam','جمعية','fix'],['family','مساعدة العيلة','fix'],
 ['home','بيت وسوبرماركت','var'],['eat','أكل برّه وقهوة','var'],['move','مواصلات وبنزين','var'],['fun','خروجات','var'],['wear','لبس وعناية شخصية','var'],['health','صحة ودوا','var'],['gifts','هدايا ومناسبات','var'],['learn','كورسات وكتب','var'],['save','ادخار','var'],['other','حاجات تانية','var']].map(([id,name,g])=>({id,name,g}));
 const SRC=['مرتب','فريلانس','مكافأة','تاني'];
-const S={BL:[],IN:[],AD:[],SV:{cash:0,gold:[],price:0},envs:DEF.map(e=>({...e})),W:{},prefillCard:'',cfg:false,day:todayS(),month:todayS().slice(0,7),alloc:{},al:false,inc:[],exp:[],pay:[],allExp:[],allInc:[],allPay:[],mode:'loading'};
+const S={BL:[],IN:[],AD:[],PN:[],SV:{cash:0,gold:[],price:0},envs:DEF.map(e=>({...e})),W:{},prefillCard:'',cfg:false,day:todayS(),month:todayS().slice(0,7),alloc:{},al:false,inc:[],exp:[],pay:[],allExp:[],allInc:[],allPay:[],mode:'loading'};
 let store=null,real=null,unsub=[],gUnsub=[],cfgUnsub=null,dirtyAlloc=false,dirtyCfg=false;const opened={};
 let payWay=(()=>{try{return localStorage.getItem('flousy-pay')||'cash'}catch(e){return'cash'}})();
 const grp=e=>e.g==='fix'?'fix':'var';
@@ -404,7 +404,7 @@ function connect(){
     S.cfg=true;
     S.envs=c&&Array.isArray(c.envs)&&c.envs.length?c.envs.map(e=>({id:String(e.id),name:String(e.name||''),g:e.g==='fix'?'fix':'var'})):DEF.map(e=>({...e}));
     const bl=(c&&c.bills)||[];S.BL=Array.isArray(bl)?bl.map(b=>({id:String(b.id||nid()),name:String(b.name||''),amount:+b.amount||0,day:Math.min(31,Math.max(0,Math.round(+b.day||0))),env:String(b.env||''),pay:b.pay==='card'?'card':'cash',from:ym(b.from),until:ym(b.until),auto:!!b.auto})):[];
-    S.AD=Array.isArray(c&&c.autoDone)?c.autoDone.map(String).slice(-80):[];
+    S.AD=Array.isArray(c&&c.autoDone)?c.autoDone.map(String).slice(-80):[];S.PN=Array.isArray(c&&c.paidNoRec)?c.paidNoRec.map(String).slice(-60):[];
     const ic=(c&&c.incoming)||[];S.IN=Array.isArray(ic)?ic.map(x=>({id:String(x.id||nid()),name:String(x.name||''),month:ym(x.month),amount:+x.amount||0,got:!!x.got})).filter(x=>x.month&&x.amount>0):[];
     const sv=(c&&c.savings)||{};S.SV={cash:+sv.cash||0,price:+sv.price||0,goal:+sv.goal||0,goalName:String(sv.goalName||''),gold:Array.isArray(sv.gold)?sv.gold.map(g=>({id:String(g.id||nid()),grams:+g.grams||0,k:[24,22,21,18,14].includes(+g.k)?+g.k:21})):[]};
     const w=(c&&c.wallet)||{};
@@ -434,7 +434,7 @@ function saveAlloc(){
   ta=setTimeout(async()=>{try{await st.saveAlloc(m,{amounts:a})}catch(e){toast('التقسيمة ماتحفظتش، جرّب تاني')}dirtyAlloc=false},600);
 }
 function saveCfg(now){
-  dirtyCfg=true;clearTimeout(tc);const c={envs:S.envs.map(e=>({...e})),wallet:{...S.W},savings:{cash:S.SV.cash,price:S.SV.price,goal:S.SV.goal||0,goalName:S.SV.goalName||'',gold:S.SV.gold.map(g=>({...g}))},bills:S.BL.map(b=>({...b})),incoming:S.IN.map(x=>({...x})),autoDone:S.AD.slice(-80)},st=store;
+  dirtyCfg=true;clearTimeout(tc);const c={envs:S.envs.map(e=>({...e})),wallet:{...S.W},savings:{cash:S.SV.cash,price:S.SV.price,goal:S.SV.goal||0,goalName:S.SV.goalName||'',gold:S.SV.gold.map(g=>({...g}))},bills:S.BL.map(b=>({...b})),incoming:S.IN.map(x=>({...x})),autoDone:S.AD.slice(-80),paidNoRec:S.PN.slice(-60)},st=store;
   const go=async()=>{try{await st.saveConfig(c)}catch(e){toast('ماتحفظش، جرّب تاني')}dirtyCfg=false};
   if(now)go();else tc=setTimeout(go,700);
 }
@@ -481,7 +481,7 @@ function calc(){
   const carry=carryOf(S.month),pool=(carry||0)+inc;
   const [y,mo]=S.month.split('-').map(Number),t=todayS(),cur=t.slice(0,7)===S.month;
   const owe=S.W.limit&&cardNow!==null?S.W.limit-cardNow:null;
-  const bills=S.BL.filter(b=>activeIn(b,S.month)).map(b=>({...b,paid:S.exp.some(x=>x.bill===b.id)}));
+  const bills=S.BL.filter(b=>activeIn(b,S.month)).map(b=>({...b,paid:S.exp.some(x=>x.bill===b.id)||S.PN.includes(b.id+'-'+S.month)}));
   const unpaidCash=bills.filter(b=>!b.paid&&b.pay==='cash').reduce((s,b)=>s+b.amount,0);
   const cardDue=Math.max(0,(+S.alloc.cardpay||0)-payM);
   const dim=new Date(y,mo,0).getDate(),daysLeft=cur?dim-(+t.slice(8))+1:0;
@@ -507,10 +507,11 @@ let autoBusy=false;
 async function runAuto(){
   if(autoBusy||!S.cfg||!store||S.mode==='loading')return;const t=todayS(),tm=t.slice(0,7),d=+t.slice(8);if(S.month!==tm)return;
   const jobs=[];
+  if(tm==='2027-01'){let ch=false;for(const b of S.BL)if(/ChatGPT|نت وموبايل/.test(b.name)){const k=b.id+'-'+tm;if(!S.PN.includes(k)&&!S.AD.includes('pn-'+k)){S.PN.push(k);S.AD.push('pn-'+k,'bill-'+b.id+'-'+tm);ch=true}}if(ch){saveCfg(true);render();return}}
   if(S.W.salary>0&&S.W.salaryDay>0&&d>=S.W.salaryDay){const k='sal-'+tm;if(!S.AD.includes(k)&&!S.allInc.some(x=>mOf(x)===tm&&(x.source==='مرتب'||x.ck===k)))jobs.push(['income',{id:nid(),ck:k,amount:S.W.salary,source:'مرتب',note:'المرتب (اتسجّل لوحده)',date:t,month:tm,ts:Date.now()},k]);else if(!S.AD.includes(k))S.AD.push(k)}
   const dimA=new Date(+tm.slice(0,4),+tm.slice(5),0).getDate();
   for(const b of S.BL){if(!b.auto||!b.day||d<Math.min(b.day,dimA)||!activeIn(b,tm)||!b.amount)continue;const k='bill-'+b.id+'-'+tm;if(S.AD.includes(k))continue;
-    if(S.allExp.some(x=>x.bill===b.id&&mOf(x)===tm)){S.AD.push(k);continue}
+    if(S.allExp.some(x=>x.bill===b.id&&mOf(x)===tm)||S.PN.includes(b.id+'-'+tm)){S.AD.push(k);continue}
     jobs.push(['expenses',{id:nid(),ck:k,amount:b.amount,env:S.envs.some(e=>e.id===b.env)?b.env:(S.envs[0]||{}).id,pay:b.pay,note:b.name,bill:b.id,date:t,month:tm,ts:Date.now()},k])}
   if(!jobs.length)return;autoBusy=true;
   try{for(const [n,o,k] of jobs){await store.add(n,o);S.AD.push(k)}saveCfg(true);toast(jobs.length===1?`${jobs[0][1].note||'اتسجّل'} اتسجّل لوحده`:`اتسجّل لوحده: ${jobs.map(j=>j[1].note.replace(' (اتسجّل لوحده)','')).join('، ')}`)}catch(e){}
