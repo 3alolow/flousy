@@ -218,7 +218,7 @@ main{background:var(--bg)}
   <h2>النسخة الأونلاين</h2>
   <div id="cloud" class="cl"><p class="sample">بيحمّل…</p></div>
   <h2>نسخة احتياطية يدوي</h2>
-  <p class="sample">إصدار الأبلكيشن: 40 · بياناتك محفوظة على الموبايل ده بس. خد نسخة كل فترة عشان لو غيّرت الموبايل أو مسحت المتصفح.</p>
+  <p class="sample">إصدار الأبلكيشن: 41 · بياناتك محفوظة على الموبايل ده بس. خد نسخة كل فترة عشان لو غيّرت الموبايل أو مسحت المتصفح.</p>
   <div class="row"><button class="sec" id="cpy">انسخ نسخة احتياطية</button><button class="sec" id="pst">رجّع من نسخة</button><button class="sec" id="exp">نزّلها كملف</button><label class="sec" style="display:inline-flex;align-items:center;cursor:pointer">رجّع من ملف<input type="file" id="imp" accept=".json,application/json" hidden></label></div>
   <div id="pstBox" hidden><textarea id="pstTxt" rows="4" style="width:100%;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);color:var(--ink);direction:ltr" placeholder="الصق النسخة هنا"></textarea><div class="row"><button class="pri" id="pstGo">رجّع البيانات</button></div></div>
 </section>
@@ -648,12 +648,12 @@ function renderHome(c){
   $('#savCard').innerHTML=S.cfg?`<button class="sv" data-d="sav"><span class="svh"><span>مدخراتي</span><i class="chev">‹</i></span><span class="svr">${c.nw!==null?`<span><small>صافي ثروتك</small><b class="num">${sfmt(c.nw)} ج</b></span>`:''}<span><small>مدخرات كاش</small><b class="num">${fmt(S.SV.cash)} ج</b></span><span><small>دهب</small><b class="num">${gT.g?(Math.round(gT.g*100)/100)+' جم':'—'}</b></span>${gT.v?`<span><small>قيمة الدهب تقريبًا</small><b class="num">${fmt(gT.v)} ج</b></span>`:''}</span>${goalH}</button>`:'';
   const TK='<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><polyline points="3,9.5 7.5,14 15,4.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   if(S.cfg&&c.cur){
-    const rowsB=c.bills.filter(b=>!b.paid).sort((a,b)=>(a.paid-b.paid)||((a.day||32)-(b.day||32))).map(b=>{const late=!b.paid&&b.day&&b.day<c.day;
+    const rowsB=c.bills.filter(b=>!b.paid&&!(b.auto&&b.day&&b.day>c.day)).sort((a,b)=>(a.paid-b.paid)||((a.day||32)-(b.day||32))).map(b=>{const late=!b.paid&&b.day&&b.day<c.day;
       return `<div class="bi${b.paid?' ok':''}"><button class="tick" data-bill="${esc(b.id)}" aria-label="${b.paid?'اتدفع':'دفعته'}">${TK}</button><div><b>${esc(b.name||'التزام')}</b><small class="${late?'late':''}">${b.paid?'اتدفع':late?`متأخر · كان يوم ${b.day}`:b.day?`يوم ${b.day}`:'الشهر ده'}${b.pay==='card'?' · كريديت':''}</small></div><b class="num">${fmt(b.amount)}</b></div>`}).join('');
     const oweNow=c.owe>0?Math.round(c.owe):0,cardRow=c.cardDue>0?`<div class="bi${c.cardDue<=0?' ok':''}"><button class="tick" data-cardbill aria-label="سدّدت الكريديت">${TK}</button><div><b>سداد الكريديت</b><small>${c.cardDue<=0?'اتسدّد':S.W.due?`يوم ${S.W.due}`:'الشهر ده'}</small></div><b class="num">${fmt(c.cardDue>0?c.cardDue:c.payM)}</b></div>`:'';
     const cpRow=!cardRow&&oweNow>0&&c.payM===0&&c.day<=12?`<div class="bi"><button class="tick" data-paynow="${oweNow}" aria-label="سدّدت الكريديت">${TK}</button><div><b>سداد الكريديت</b><small>دوس لما تسدّد، والمبلغ مكتوب جاهز</small></div><b class="num">${fmt(oweNow)}</b></div>`:'';
-    if(cpRow){$('#bills').innerHTML=`<div class="bl"><div class="dh2"><h2>لسه عليك تدفع</h2><span class="num">${fmt(c.bills.filter(b=>!b.paid).reduce((t,b)=>t+b.amount,0)+oweNow)} ج</span></div>${cpRow}${rowsB}</div>`}else
-    $('#bills').innerHTML=!(rowsB||cardRow)?'':rowsB||cardRow?`<div class="bl"><div class="dh2"><h2>لسه عليك تدفع</h2><span class="num">${fmt(c.bills.filter(b=>!b.paid).reduce((t,b)=>t+b.amount,0)+c.cardDue)} ج</span></div>${cardRow}${rowsB}</div>`:`<div class="note">ضيف التزاماتك الثابتة (إيجار، اشتراكات، جمعية…) من <a href="#plan">التقسيمة</a>، وهتظهر هنا كل شهر تعلّم عليها لما تدفعها.</div>`;
+    if(cpRow){$('#bills').innerHTML=`<div class="bl"><div class="dh2"><h2>لسه عليك تدفع</h2><span class="num">${fmt(c.bills.filter(b=>!b.paid&&!(b.auto&&b.day&&b.day>c.day)).reduce((t,b)=>t+b.amount,0)+oweNow)} ج</span></div>${cpRow}${rowsB}</div>`}else
+    $('#bills').innerHTML=!(rowsB||cardRow)?'':rowsB||cardRow?`<div class="bl"><div class="dh2"><h2>لسه عليك تدفع</h2><span class="num">${fmt(c.bills.filter(b=>!b.paid&&!(b.auto&&b.day&&b.day>c.day)).reduce((t,b)=>t+b.amount,0)+c.cardDue)} ج</span></div>${cardRow}${rowsB}</div>`:`<div class="note">ضيف التزاماتك الثابتة (إيجار، اشتراكات، جمعية…) من <a href="#plan">التقسيمة</a>، وهتظهر هنا كل شهر تعلّم عليها لما تدفعها.</div>`;
   }else $('#bills').innerHTML='';
   {const isT=S.day===todayS(),l=S.exp.filter(x=>x.date===S.day&&!x.pre&&!x.bill).map(x=>({...x,k:'expenses'})).sort((a,b)=>(+b.ts||0)-(+a.ts||0)),tot=l.reduce((t,x)=>t+(+x.amount||0),0);
    $('#today').innerHTML=`<div class="dh2"><h2>${isT?'صرفت النهارده':'صرفت يوم '+esc(dsFmt.format(new Date(S.day)))}</h2><span class="num">${fmt(tot)} ج</span></div>${l.length?l.map(itemRow).join(''):`<p class="empty2">${isT?'لسه ماسجّلتش حاجة النهارده. دوس <b>صرفت</b> تحت.':'مفيش مصاريف اليوم ده.'}</p>`}`}
@@ -1239,7 +1239,9 @@ async function faceRegister(){
 window.__faceGate=async()=>{
   if(lockMode()!=='nums')return true;
   if(Date.now()<graceUntil)return true;
-  const ok=await faceVerify();if(ok)graceUntil=Date.now()+5*60e3;else toast('ماتأكدناش من Face ID');return ok;
+  let ok=await faceVerify();
+  if(!ok&&lsg('flousy-lockcode')){const v=prompt('Face ID ماشتغلش. اكتب الكود البديل:');ok=!!v&&await sha(v)===lsg('flousy-lockcode')}
+  if(ok)graceUntil=Date.now()+5*60e3;else toast('ماتأكدناش');return ok;
 };
 function showLock(){if(lockMode()==='app'){$('#lock').hidden=false;$('#lockCodeBox').hidden=true;setTimeout(tryUnlock,150)}}
 let unlocking=false;
@@ -1256,7 +1258,9 @@ function drawLockSet(){
     <input class="fin cin" id="lkCode" type="password" inputmode="numeric" placeholder="كود بديل (4 أرقام أو أكتر)" style="direction:ltr;text-align:center">
     <div class="row"><button class="pri" data-lk="app">اقفل الأبلكيشن كله</button><button class="sec" data-lk="nums">اقفل الأرقام بس</button></div>`;return}
   el.innerHTML=`<p class="sample">شغال: ${m==='app'?'الأبلكيشن كله بيتقفل لما تفتحه، أو لما ترجعله بعد نص دقيقة':'الأرقام المخفية مش بتظهر غير بـ Face ID (وبعدها تفضل متاحة ٥ دقايق)'}.</p>
-    <div class="row"><button class="sec" data-lk="${m==='app'?'nums':'app'}">${m==='app'?'خليه للأرقام بس':'خليه للأبلكيشن كله'}</button><button class="sec" data-lk="off" style="color:var(--bad);border-color:var(--bad)">الغي القفل</button></div>`;
+    <div class="row"><button class="sec" data-lk="${m==='app'?'nums':'app'}">${m==='app'?'خليه للأرقام بس':'خليه للأبلكيشن كله'}</button><button class="sec" data-lk="off" style="color:var(--bad);border-color:var(--bad)">الغي القفل</button></div>
+    <p class="sample" style="margin-top:6px">Face ID مش شغال؟ اكتب الكود البديل اللي عملته، وهيتلغى.</p>
+    <div class="row"><input class="fin cin" id="lkOff" type="password" inputmode="numeric" placeholder="الكود البديل" style="direction:ltr;text-align:center;flex:1"><button class="sec" data-lk="offcode">الغي بالكود</button></div>`;
 }
 $('#lockSet').addEventListener('click',async e=>{
   const b=e.target.closest('[data-lk]');if(!b)return;const k=b.dataset.lk;
@@ -1267,7 +1271,8 @@ $('#lockSet').addEventListener('click',async e=>{
       if(!(await faceVerify())){toast('ماقدرتش أتأكد من Face ID، جرّب تاني');return}
       lss('flousy-lockcode',await sha(code));lss('flousy-lock',k);graceUntil=Date.now()+5*60e3;drawLockSet();toast('القفل اتفعّل');return;
     }
-    if(!(await faceVerify())){toast('لازم Face ID عشان تغيّر القفل');return}
+    if(k==='offcode'){const v=($('#lkOff')||{}).value||'';if(!v||await sha(v)!==lsg('flousy-lockcode')){toast('الكود غلط');return}lss('flousy-lock',null);lss('flousy-cred',null);lss('flousy-lockcode',null);graceUntil=0;drawLockSet();toast('القفل اتلغى');return}
+    if(!(await faceVerify())){toast('Face ID ماشتغلش. الغيه بالكود البديل من تحت');return}
     if(k==='off'){lss('flousy-lock',null);lss('flousy-cred',null);lss('flousy-lockcode',null);drawLockSet();toast('القفل اتلغى');return}
     lss('flousy-lock',k);drawLockSet();toast('اتغيّر');
   }catch(err){b.disabled=false;toast('Face ID ماشتغلش: '+((err&&err.name)||''))}
